@@ -271,7 +271,7 @@ enabled = [ "harveywuk/airpods", "noctalia/wallhaven", "alexander/game-launcher"
 
 [shell]
 app_icon_color = "on_error"
-avatar_path = "/home/al1h3n/.local/share/molnios/molnios-media/wallpapers/avatars/gold_girl.jpg"
+avatar_path = "@HOME@/.local/share/molnios/molnios-media/wallpapers/avatars/gold_girl.jpg"
 corner_radius_scale = 1.1500000171363354
 font_family = "SFMono Nerd Font"
 password_style = "random"
@@ -351,13 +351,13 @@ wallpaper_scheme = "m3-tonal-spot"
 directory = "~/.local/share/molnios/molnios-media/wallpapers/static"
 
     [wallpaper.default]
-    path = "/home/al1h3n/.local/share/molnios/molnios-media/wallpapers/static/wallhaven-7jx17y.jpg"
+    path = "@HOME@/.local/share/molnios/molnios-media/wallpapers/static/wallhaven-7jx17y.jpg"
 
     [wallpaper.last]
-    path = "/home/al1h3n/.local/share/molnios/molnios-media/wallpapers/static/wallhaven-7jx17y.jpg"
+    path = "@HOME@/.local/share/molnios/molnios-media/wallpapers/static/wallhaven-7jx17y.jpg"
 
     [wallpaper.monitors.DP-1]
-    path = "/home/al1h3n/.local/share/molnios/molnios-media/wallpapers/static/wallhaven-7jx17y.jpg"
+    path = "@HOME@/.local/share/molnios/molnios-media/wallpapers/static/wallhaven-7jx17y.jpg"
 
 [widget.SwayNC]
 glyph = "bell"

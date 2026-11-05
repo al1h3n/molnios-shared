@@ -1,3 +1,4 @@
+/* Template: molnixos renders it to noctalia.css with @HOME@ = your home (molni.templates). */
 /* wlogout colours driven by noctalia.
  *
  * wlogout.css hardcoded @import "colors/dark.css", so the logout screen stayed
@@ -12,7 +13,7 @@
  * by GTK3 and appended to this file's directory, producing
  * ".../colors/file:/home/.../noctalia.css" and a failed import - which drops
  * every @define-color below and takes the icons down with it. */
-@import url("file:///home/al1h3n/.config/gtk-3.0/noctalia.css");
+@import url("file://@HOME@/.config/gtk-3.0/noctalia.css");
 
 @define-color bg @window_bg_color;
 @define-color fg @window_fg_color;

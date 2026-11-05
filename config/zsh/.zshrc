@@ -174,8 +174,8 @@ alias vr="warp-cli registration delete"
 alias vt="warp-cli registration new"
 
 alias sw="sweeper"
-alias ml="sh $bin/molnios.sh"
-alias gi="sh $bin/gooker.sh"
+alias ml="molnios" # on PATH from molnixos (Home Manager)
+alias gi="sh $scripts/gooker.sh"
 
 alias h3d="python $conf/hyprland/hypr3d-scenes.py"
 
@@ -238,8 +238,8 @@ if [ "$(uname)" != "Darwin" ];then
     [[ -f ~/.cache/wallust/colors.sh ]] && source ~/.cache/wallust/colors.sh
   }
 
-  alias pa="sh $bin/path.sh"
-  alias u="sh $bin/molnios.sh -u"
+  alias pa="sh $scripts/debug/path.sh"
+  alias u="molnios --update" # repos + flake inputs + distro packages
   alias rec="sh $scripts/record.sh"
   alias mu="sh $scripts/shazam.sh 1"
   alias shazam="sh $scripts/shazam.sh 1"

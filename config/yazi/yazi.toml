@@ -1,0 +1,65 @@
+[mgr]
+sort_by        = "size" # extension
+linemode       = "size" # Can't show folder sizes if sort_by!=size
+show_hidden    = true
+
+[preview]
+wrap            = "yes"
+image_filter    = "lanczos3"
+image_quality   = 60
+
+[tasks]
+file_workers     = 10
+plugin_workers   = 10
+fetch_workers    = 10
+preload_workers  = 10
+process_workers  = 10
+image_alloc      = 268435456 # 256MB
+image_bound      = [ 5000, 5000 ]
+
+[input]
+cursor_blink = true
+
+[confirm]
+trash_title 	= "Remove {n} selected file{s}?"
+
+# Define your custom openers here
+[opener]
+geeqie = [
+    { run = 'geeqie "$@"', orphan = true, desc = "Open with Geeqie" }
+]
+feh = [
+    { run = 'feh "$@"', orphan = true, desc = "Open with feh" }
+]
+
+# Tell Yazi which files should use which opener
+[open]
+prepend_rules = [
+    # Map by specific extensions
+    { url = "*.jp2",  use = "geeqie" },
+    { url = "*.j2k",  use = "geeqie" },
+    { url = "*.jpx",  use = "geeqie" },
+    { url = "*.jpm",  use = "geeqie" },
+    { url = "*.jxl",  use = "geeqie" },
+    { url = "*.avif", use = "geeqie" },
+    { url = "*.heic", use = "geeqie" },
+    { url = "*.heif", use = "geeqie" },
+    { url = "*.exr",  use = "geeqie" },
+    { url = "*.hdr",  use = "geeqie" },
+    { url = "*.dds",  use = "geeqie" },
+    { url = "*.tga",  use = "geeqie" },
+    { url = "*.psd",  use = "geeqie" },
+    { url = "*.cr2",  use = "geeqie" },
+    { url = "*.cr3",  use = "geeqie" },
+    { url = "*.nef",  use = "geeqie" },
+    { url = "*.arw",  use = "geeqie" },
+    { url = "*.dng",  use = "geeqie" },
+    { url = "*.raf",  use = "geeqie" },
+    { url = "*.orf",  use = "geeqie" },
+    { url = "*.rw2",  use = "geeqie" },
+    { url = "*.3fr",  use = "geeqie" },
+    { url = "*.x3f",  use = "geeqie" },
+
+    # Or map anything that is natively recognized as an image by the system
+    { mime = "image/*", use = "geeqie" },
+]

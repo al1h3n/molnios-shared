@@ -1,0 +1,45 @@
+{
+	"group/pulseaudio": {
+		"orientation": "horizontal",
+		"modules": [
+			"pulseaudio#output",
+			"pulseaudio#input"
+		],
+		"drawer": {
+			"transition-left-to-right": false
+		}
+	},
+
+	// Output device.
+	"pulseaudio#output": {
+		"format": "{icon} {volume}%",
+		"format-muted": "{icon} {volume}%",
+		"format-icons": {
+			"default": [ "󰕿", "󰖀", "󰕾" ],
+			"default-muted": "󰝟",
+			"headphone": "󰋋",
+			"headphone-muted": "󰟎",
+			"headset": "󰋎",
+			"headset-muted": "󰋐",
+			"phone": "",
+			"portable": "",
+			"car": ""
+		},
+		"on-click": "sh ~/.local/share/molnios/scripts/mechabar/volume.sh output mute",
+		"on-scroll-up": "sh ~/.local/share/molnios/scripts/mechabar/volume.sh output up",
+		"on-scroll-down": "sh ~/.local/share/molnios/scripts/mechabar/volume.sh output down",
+		"tooltip-format": "<b>Output Device</b>: {desc}",
+		"max-volume": "80"
+	},
+
+	// Input device.
+	"pulseaudio#input": {
+		"format": "{format_source}",
+		"format-source": "󰍬 {volume}%",
+		"format-source-muted": "󰍭 {volume}%",
+		"on-click": "sh ~/.local/share/molnios/scripts/mechabar/volume.sh input mute",
+		"on-scroll-up": "sh ~/.local/share/molnios/scripts/mechabar/volume.sh input up",
+		"on-scroll-down": "sh ~/.local/share/molnios/scripts/mechabar/volume.sh input down",
+		"tooltip-format": "<b>Input Device</b>: {desc}"
+	}
+}

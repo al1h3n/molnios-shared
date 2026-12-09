@@ -1,0 +1,1 @@
+# *[MolniOS](https://codeberg.org/al1h3n/molnios-install)* ghostty keybinds:

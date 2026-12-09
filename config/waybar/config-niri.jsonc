@@ -1,0 +1,65 @@
+/*
+ ░██╗░░░░░░░██╗░█████╗░██╗░░░██╗██████╗░░█████╗░██████╗░
+ ░██║░░██╗░░██║██╔══██╗╚██╗░██╔╝██╔══██╗██╔══██╗██╔══██╗
+ ░╚██╗████╗██╔╝███████║░╚████╔╝░██████╦╝███████║██████╔╝
+ ░░████╔═████║░██╔══██║░░╚██╔╝░░██╔══██╗██╔══██║██╔══██╗
+ ░░╚██╔╝░╚██╔╝░██║░░██║░░░██║░░░██████╦╝██║░░██║██║░░██║
+ ░░░╚═╝░░░╚═╝░░╚═╝░░╚═╝░░░╚═╝░░░╚═════╝░╚═╝░░╚═╝╚═╝░░╚═╝
+ niri edition.
+ */
+
+{
+	"include": [
+		// Change to JetBrainsNerd | SFPro if neccessary.
+
+		// L-Modules.
+		"~/.local/share/molnios/config/waybar/modules/menu.jsonc",
+		"~/.local/share/molnios/config/waybar/modules/clock.jsonc",
+		"~/.local/share/molnios/config/waybar/modules/weather.jsonc",
+		"~/.local/share/molnios/config/waybar/modules/media.jsonc",
+
+		// M-Modules.
+		"~/.local/share/molnios/config/waybar/modules/window-manager.jsonc",
+
+		// R-Modules.
+		"~/.local/share/molnios/config/waybar/modules/tray.jsonc",
+		"~/.local/share/molnios/config/waybar/modules/SFPro/volume.jsonc",
+		"~/.local/share/molnios/config/waybar/modules/SFPro/network.jsonc",
+		"~/.local/share/molnios/config/waybar/modules/SFPro/language.jsonc",
+		"~/.local/share/molnios/config/waybar/modules/vpn.jsonc",
+		"~/.local/share/molnios/config/waybar/modules/brightness.jsonc",
+		"~/.local/share/molnios/config/waybar/modules/battery.jsonc",
+		"~/.local/share/molnios/config/waybar/modules/notification.jsonc"
+	],
+
+	// Modules.
+
+	"modules-left": [
+		"custom/menu",
+		"clock#macos",
+		"custom/weather",
+		"niri/window",
+		"mpris"
+	],
+	"modules-center": [
+		"niri/workspaces#main"
+	],
+	"modules-right": [
+		"tray",
+		"group/pulseaudio",
+		"network",
+		// "bluetooth",
+		"niri/language",
+		// "custom/vpn#warp",
+		"backlight",
+		"battery",
+		"custom/notification"
+	],
+
+	// Waybar options.
+	"spacing": 3,
+	"name": "molni-waybar",
+	"mode": "dock",
+	"layer": "overlay",
+	"reload_style_on_change": true // Only works with .CSS
+}

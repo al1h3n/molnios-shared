@@ -1,0 +1,93 @@
+.control-center {
+  /* The Control Center which contains the old notifications + widgets */
+  background: var(--cc-bg);
+  color: var(--text-color);
+  border-radius: var(--border-radius);
+}
+
+/* Notification color in NC. */
+.notification-group.collapsed .notification-row:not(:only-child) .notification {
+  background-color: var(--notification-center-color);
+}
+.notification-group.collapsed:hover .notification-row:not(:only-child) .notification {
+  background-color: var(--notification-center-color-hovered);
+}
+
+.notification-row:hover {
+  transform: scale(1.005);
+}
+
+.notification-group .notification-group-close-button .close-button {
+  /* Close button for notifications' groups. */
+  margin: 12px 23px;
+}
+
+.control-center .control-center-list .notification {
+  box-shadow: var(--notification-shadow);
+}
+
+.control-center .control-center-list .notification .notification-default-action:hover,
+.control-center .control-center-list .notification .notification-action:hover {
+  /* Hovering background in center. */
+  background-color: var(--noti-bg-hover);
+}
+
+.notification-group {
+  /* Styling only for Grouped Notifications */
+  transition: opacity 200ms ease-in-out;
+  /* The groups close button */
+}
+
+.notification-group:focus {
+  background: var(--noti-bg-focus);
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
+  /* Notification time-ago */
+  font-size: var(--cc-bg);
+  font-weight: normal;
+  background: transparent;
+  color: var(--text-color-disabled);
+  text-shadow: none;
+}
+
+.notification-group .notification-group-buttons,
+.notification-group .notification-group-headers {
+  /* Buttons in expanded menu*/
+  margin: 0 16px;
+  color: var(--text-color);
+}
+
+.control-center .control-center-list-placeholder {
+  /* The placeholder when there are no notifications. */
+  /* No notifications */
+  opacity: .2;
+}
+
+/* Removing irritating stuff. */
+.notification-group:focus {
+  background: none;
+}
+.control-center .control-center-list {
+  /* List of notifications */
+  background: transparent;
+}
+.notification-group.low {
+  background-color: transparent;
+}
+.notification-group.normal {
+  background-color: transparent;
+}
+.notification-group.critical {
+  background-color: transparent;
+}
+.notification-group .notification-group-headers .notification-group-icon {
+  /* Irritating text when opening groups of notifications. */
+  color: transparent;
+}
+.notification-group .notification-group-headers .notification-group-header {
+  color: transparent;
+}
+.notification-group.collapsed { /* THAT ONE IRRITATING BACKGROUND. */
+  background-color: transparent;
+}

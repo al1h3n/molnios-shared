@@ -1,0 +1,20 @@
+:root {
+  --notification-center-color: #282828;
+  --notification-center-color-hovered: #353535;
+  --button-color: rgba(255, 255, 255, .08);
+
+  /* Default variables. */
+  /* The control center panel itself. This was 0.8 alpha, which is why hyprglass
+     looked broken here while the notification body (--noti-bg-alpha .33) showed
+     the effect fine: the glass was rendering, then 80% opaque black was painted
+     straight over it. Keep this low or the panel eats its own backdrop. */
+  --cc-bg: rgba(20,20,20,0.3);
+  --noti-border-color: rgba(255, 255, 255, .15);
+  --noti-bg: rgba(48,48,48,0.6);
+  --noti-bg-alpha: .33;
+  --noti-bg-hover: rgba(29, 32, 33, .3);
+  --noti-bg-focus: rgba(68, 68, 68, .6);
+  --noti-close-bg: rgb(94, 94, 94);
+  --text-color: rgb(255, 255, 255);
+  --text-color-disabled: rgb(150, 150, 150);
+}

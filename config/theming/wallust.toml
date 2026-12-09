@@ -1,0 +1,7 @@
+# Use if you have bad contrast value.
+# check_contrast = true
+saturation = 50
+
+# Generate pywal-compatible output
+[templates]
+pywal = { src = "templates/", dst = "~/.cache/wal/", pywal = true }

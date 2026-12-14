@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # ==========================================================
 # path.sh - Universal path resolver for Molniux/MolnixOS. Deprecated.
 # Usage: path.sh <key>

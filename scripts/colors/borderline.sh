@@ -16,11 +16,11 @@ export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 
 # Functions.
 notify(){
-    notify-send -h int:transient:1 $@
+    notify-send -h int:transient:1 "$@"
 }
 
 nerr(){
-    notify-send -u critical $@
+    notify-send -u critical "$@"
 }
 
 # Arguments handling.
@@ -30,7 +30,7 @@ while getopts "r:c" opt;do
       reload
       ;;
     c)
-      change $@
+      change "$@"
       ;;
     \?)
       echo "Invalid option: -$OPTARG">&2

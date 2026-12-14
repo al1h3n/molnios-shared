@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 declare -A LANGS=(
     ["English"]="eng"
     ["Russian"]="rus"

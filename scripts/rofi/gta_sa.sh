@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # ==========================================================
 # GTA San Andreas SFX al1h3n edition - v1
 # Rofi soundtheme.

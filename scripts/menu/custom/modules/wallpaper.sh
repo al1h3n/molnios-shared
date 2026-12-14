@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 wallpaper_list_static(){
     local wallpaper_dir="$L_PATH/molnios-media/wallpapers/static"
     if [[ -d "$wallpaper_dir" ]];then

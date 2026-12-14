@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # ==========================================================
 # Minecraftsfx al1h3n edition - v1
 # Rofi soundtheme. Location: ~/.local/bin

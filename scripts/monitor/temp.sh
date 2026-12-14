@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # ==========================================================
 # PC temperature script v1
 # Changed: first release.

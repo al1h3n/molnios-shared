@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Hyprland modules. Numeric defaults below match config/hyprland/modules/theme.lua.
 hypr_get_setting() {
     local setting="$1"

@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # ==========================================================
 # GPU usage script
 # Part of the MolniOS project.

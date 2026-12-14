@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
 # NIRI CONFIG HELPERS
 # ─────────────────────────────────────────────────────────────────────────────
@@ -468,65 +469,35 @@ niri_blur_noise(){
 # NIRI DISPLAY FUNCTIONS
 # ─────────────────────────────────────────────────────────────────────────────
 
+# `niri msg --json outputs` is a list on new niri and a {name: output} map on
+# old niri; NIRI_OUTPUTS turns either into a list of outputs with .name.
+# jq instead of `python3 -c`: no Python start-up, and the output name is passed
+# with --arg instead of being pasted into program text.
+NIRI_OUTPUTS='if type == "array" then . else to_entries | map({name: .key} + .value) end'
+
 # List connector names from niri IPC.
 _niri_list_outputs(){
-    niri msg --json outputs 2>/dev/null | python3 -c "
-import json, sys
-try:
-    d = json.load(sys.stdin)
-    items = d if isinstance(d, list) else [{'name': k, **v} for k, v in d.items()]
-    for o in items:
-        n = o.get('name', '')
-        if n: print(n)
-except: sys.exit(1)
-" 2>/dev/null
+    niri msg --json outputs 2>/dev/null | jq -r "$NIRI_OUTPUTS"' | .[].name // empty' 2>/dev/null
 }
 
 # List modes for one output — current mode is tagged with *.
+# current_mode can be an index or a full mode object depending on niri version.
 _niri_list_modes(){
-    local output="$1"
-    niri msg --json outputs 2>/dev/null | python3 -c "
-import json, sys
-target = '$output'
-try:
-    d = json.load(sys.stdin)
-    items = d if isinstance(d, list) else [{'name': k, **v} for k, v in d.items()]
-    for o in items:
-        if o.get('name') != target:
-            continue
-        modes = o.get('modes', [])
-        cur   = o.get('current_mode')
-        # current_mode can be an int index or a full dict depending on niri version
-        if isinstance(cur, int):
-            cur = modes[cur] if 0 <= cur < len(modes) else {}
-        elif not isinstance(cur, dict):
-            cur = {}
-        for m in modes:
-            rr  = m.get('refresh_rate', 0) / 1000.0
-            tag = ' *' if (m.get('width')        == cur.get('width')        and
-                           m.get('height')       == cur.get('height')       and
-                           m.get('refresh_rate') == cur.get('refresh_rate')) else ''
-            print(f\"{m['width']}x{m['height']}@{rr:.3f}{tag}\")
-except: sys.exit(1)
-" 2>/dev/null
+    niri msg --json outputs 2>/dev/null | jq -r --arg t "$1" "$NIRI_OUTPUTS"'
+        | .[] | select(.name == $t)
+        | .modes as $m
+        | (.current_mode | if type == "number" then ($m[.] // {}) elif type == "object" then . else {} end) as $c
+        | $m[]
+        | "\(.width)x\(.height)@\(.refresh_rate / 1000 | floor).\("00\(.refresh_rate % 1000)" | .[-3:])"
+          + (if .width == $c.width and .height == $c.height and .refresh_rate == $c.refresh_rate then " *" else "" end)
+    ' 2>/dev/null
 }
 
 # Current fractional scale for an output.
 _niri_current_scale(){
-    local output="$1"
-    niri msg --json outputs 2>/dev/null | python3 -c "
-import json, sys
-target = '$output'
-try:
-    d = json.load(sys.stdin)
-    items = d if isinstance(d, list) else [{'name': k, **v} for k, v in d.items()]
-    for o in items:
-        if o.get('name') == target:
-            scale = (o.get('logical') or {}).get('scale') or o.get('scale') or 1.0
-            print(scale); sys.exit(0)
-    print(1.0)
-except Exception: print(1.0)
-" 2>/dev/null
+    niri msg --json outputs 2>/dev/null | jq -r --arg t "$1" "$NIRI_OUTPUTS"'
+        | (map(select(.name == $t))[0] // {}) | .logical.scale // .scale // 1
+    ' 2>/dev/null || echo 1
 }
 
 _niri_default_scale(){

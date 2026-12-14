@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Use argument if provided, otherwise fallback to root "/"
 # Value such as /dev/sda1 can be used as an argument.
 TARGET="${1:-/}"

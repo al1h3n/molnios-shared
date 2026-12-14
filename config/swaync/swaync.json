@@ -78,41 +78,41 @@
           "label": "󰤨",
           "type": "toggle",
           "active": true,
-          "command": "sh -c '[[ $SWAYNC_TOGGLE_STATE == true ]] && nmcli radio wifi on || nmcli radio wifi off'",
-          "update-command": "sh -c '[[ $(nmcli radio wifi) == \"enabled\" ]] && echo true || echo false'"
+          "command": "sh -c '[ \"$SWAYNC_TOGGLE_STATE\" = true ] && nmcli radio wifi on || nmcli radio wifi off'",
+          "update-command": "sh -c '[ \"$(nmcli radio wifi)\" = enabled ] && echo true || echo false'"
         },
         {
           "label": "󰂯",
           "type": "toggle",
           "active": true,
-          "command": "sh -c '[[ $SWAYNC_TOGGLE_STATE == true ]] && bluetooth on || bluetooth off'",
+          "command": "sh -c '[ \"$SWAYNC_TOGGLE_STATE\" = true ] && bluetoothctl power on || bluetoothctl power off'",
           "update-command": "sh $L_PATH/scripts/monitor/bluetooth-status.sh"
         },
         {
           "label": "󰈀",
           "type": "toggle",
           "active": true,
-          "command": "sh -c '[[ $SWAYNC_TOGGLE_STATE == true ]] && nmcli networking on || nmcli networking off'",
-          "update-command": "sh -c '[[ $(nmcli networking connectivity) != \"none\" ]] && echo true || echo false'"
+          "command": "sh -c '[ \"$SWAYNC_TOGGLE_STATE\" = true ] && nmcli networking on || nmcli networking off'",
+          "update-command": "sh -c '[ \"$(nmcli networking connectivity)\" != none ] && echo true || echo false'"
         },
         {
           "label": "󱧥",
           "type": "toggle",
           "active": false,
-          "command": "sh -c '[[ $SWAYNC_TOGGLE_STATE == true ]] && pkexec powerprofilesctl set power-saver || pkexec powerprofilesctl set balanced'",
+          "command": "sh -c '[ \"$SWAYNC_TOGGLE_STATE\" = true ] && powerprofilesctl set power-saver || powerprofilesctl set balanced'",
           "update-command": "sh $L_PATH/scripts/monitor/ppd-status.sh"
         },
         {
           "label": "󰖂",
           "type": "toggle",
           "active": false,
-          "command": "sh -c '[[ $SWAYNC_TOGGLE_STATE == true ]] && warp-cli connect || warp-cli disconnect'",
+          "command": "sh -c '[ \"$SWAYNC_TOGGLE_STATE\" = true ] && warp-cli connect || warp-cli disconnect'",
           "update-command": "sh -c 'warp-cli status | grep -q \"Connected\" && echo true || echo false'"
         },
         {
           "label": "",
           "type": "command",
-          "command": "sh $L_PATH/scripts/shazam.sh"
+          "command": "bash $L_PATH/scripts/shazam.sh"
         },
         {
           "label": "",

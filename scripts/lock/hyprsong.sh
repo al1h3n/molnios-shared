@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Based on hyprlock-music.sh project.
 # Dependencies: playerctl (required), curl (for remote art), ImageMagick (for cropping)
 

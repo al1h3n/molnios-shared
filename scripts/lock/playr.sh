@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # MM    MM              dd           bb                         lll  1  hh      333333
 # MMM  MMM   aa aa      dd   eee     bb      yy   yy      aa aa lll 111 hh         3333 nn nnn
 # MM MM MM  aa aaa  dddddd ee   e    bbbbbb  yy   yy     aa aaa lll  11 hhhhhh    3333  nnn  nn
@@ -10,7 +11,6 @@
 # Part of the MolniOS project.
 # ==============================================================================
 
-#!/bin/bash
 
 if playerctl status >>/dev/null 2>&1;then
 
@@ -20,9 +20,9 @@ if playerctl status >>/dev/null 2>&1;then
     # {{x}}, x = default/title/artist/album/playerName/status/volume,
     # Use default in cases where you need a placeholder.
 
-    if [[ $STATUS=="Playing" ]];then
+    if [[ $STATUS == "Playing" ]];then
         echo "  $TEXT"
-    elif [[ $STATUS=="Paused" ]];then
+    elif [[ $STATUS == "Paused" ]];then
         echo "  $TEXT"
     fi
 else

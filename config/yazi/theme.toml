@@ -1,5 +1,9 @@
 # ya pkg add x/y
 # ya pkg add yazi-rs/flavors:gruvbox-dark
+# Noctalia's yazi template generates the "noctalia" flavor and writes these two
+# lines itself when they are missing (this file is a live link into the dotfiles).
 [flavor]
 # dark = "gruvbox-dark"
 # gruvbox-dark, kanagawa
+dark = "noctalia"
+light = "noctalia"

@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # MolniOS Main Menu Preset
 # This file defines the main menu structure and all submenus.
 

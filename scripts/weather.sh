@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # Fetches weather from wttr.in and outputs Waybar JSON
 # Requires jq, curl packages.
 # Flags:

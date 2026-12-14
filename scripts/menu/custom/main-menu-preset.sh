@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MolniOS Main Menu Preset
-# This file defines the main menu structure and all submenus.
+# This file defines main menu structure and all submenus.
 
 case "$0" in
   */*) SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd) ;;
@@ -20,7 +20,7 @@ add_icon_spacing(){
     local text="$1"
     local spacing_count="${ICON_SPACING:-$ICON_SPACING_FALLBACK}"
 
-    # Check if text starts with an emoji/icon (Unicode character)
+    # Check if text starts with emoji/icon (Unicode character)
     if [[ "$text" =~ ^[^[:ascii:]] ]];then
         # Extract icon and rest of text
         local icon="${text:0:2}"  # Most emojis are 2 bytes in UTF-8
@@ -67,7 +67,7 @@ notify_error(){
 # Priority order: WezTerm → Kitty → Ghostty → Alacritty → xterm (fallback)
 _TERM_PRIORITY=(wezterm kitty ghostty alacritty xterm)
 
-# Return the launch prefix for a given terminal name, or empty if not installed.
+# Return launch prefix for given terminal name, or empty if not installed.
 _term_launch_prefix(){
     local term="$1"
     case "$term" in
@@ -79,7 +79,7 @@ _term_launch_prefix(){
     esac
 }
 
-# Returns the launch prefix for the highest-priority available terminal.
+# Returns launch prefix for highest-priority available terminal.
 _term_auto(){
     for t in "${_TERM_PRIORITY[@]}";do
         local prefix
@@ -92,7 +92,7 @@ _term_auto(){
     return 1
 }
 
-# Build the list of installed terminals for the menu.
+# Build list of installed terminals for menu.
 _term_installed_list(){
     local list=()
     for t in "${_TERM_PRIORITY[@]}";do
@@ -103,7 +103,7 @@ _term_installed_list(){
 
 # Interactive terminal picker.
 # Presents only installed terminals; if only one is available it is chosen
-# immediately without showing a menu. Prints the launch prefix on stdout.
+# immediately without showing menu. Prints launch prefix on stdout.
 _term_pick(){
     local -a installed
     mapfile -t installed < <(_term_installed_list | tr ' ' '\n')
@@ -305,7 +305,7 @@ gamemode(){
 
 # SOFTWARE UPDATE ACTION
 # v2: `molnios` is on PATH (Home Manager) and runs as the user, asking for
-# sudo only where it must. Sweeper is a systemd unit (NixOS, system-manager).
+# sudo only where it must. Sweeper is systemd unit (NixOS, system-manager).
 software_update(){
     exists molnios || {
         notify_error "molnios not found.\nRun molnios-install/molnios.sh once."

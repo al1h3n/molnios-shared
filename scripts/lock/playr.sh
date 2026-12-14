@@ -8,7 +8,7 @@
 # Support - al1h3n(tg,ds) | Donate me - ko-fi.com/al1h3n
 # playr v1 - first release.
 # Find easily what music you're listening to.
-# Part of the MolniOS project.
+# Part of MolniOS project.
 # ==============================================================================
 
 
@@ -18,7 +18,7 @@ if playerctl status >>/dev/null 2>&1;then
     STATUS=$(playerctl status)
     TEXT=$(playerctl metadata --format '{{default(title,"Emptiness")}} | {{default(artist,"Unknown")}} | {{duration(position)}}/{{duration(mpris:length)}}' | sed 's/&/&amp;/g')
     # {{x}}, x = default/title/artist/album/playerName/status/volume,
-    # Use default in cases where you need a placeholder.
+    # Use default in cases where you need placeholder.
 
     if [[ $STATUS == "Playing" ]];then
         echo "  $TEXT"

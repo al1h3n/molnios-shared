@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # MolniOS Main Menu Launcher
-# Quick launcher script for the main menu
+# Quick launcher script for main menu
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MENU_SCRIPT="$SCRIPT_DIR/molnios-menu.sh"

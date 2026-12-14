@@ -8,9 +8,9 @@
 #/ Options:
 #/   -f <bash_script>   Input script to obfuscate
 #/   -n <num>           Optional, num of times for base64 encoding
-#/                      If not set, 1 by default
-#/   -e                 Optional, extended mode
-#/                      Use bash-obfuscate on top, by default not
+#/ If not set, 1 by default
+#/ -e Optional, extended mode
+#/ Use bash-obfuscate on top, by default not
 #/   -h | --help        Display this help message
 
 set -e

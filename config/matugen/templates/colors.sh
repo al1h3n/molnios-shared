@@ -12,16 +12,16 @@ color1="{{colors.error.default.hex}}"
 color2="{{colors.tertiary.default.hex}}"
 # 3 – yellow → secondary is the warm accent; often amber/yellow
 color3="{{colors.secondary.default.hex}}"
-# 4 – blue  → primary is the dominant accent
+# 4 – blue → primary is dominant accent
 color4="{{colors.primary.default.hex}}"
-# 5 – magenta → inverse_primary is a lighter/shifted version of primary
+# 5 – magenta → inverse_primary is lighter/shifted version of primary
 color5="{{colors.inverse_primary.default.hex}}"
-# 6 – cyan  → outline_variant is a cool mid-tone
+# 6 – cyan → outline_variant is cool mid-tone
 color6="{{colors.outline_variant.default.hex}}"
-# 7 – white → on_background is the standard foreground colour
+# 7 – white → on_background is standard foreground colour
 color7="{{colors.on_background.default.hex}}"
 
-# Brights: use container/on variants for the lighter half of the 16-color set
+# Brights: use container/on variants for lighter half of 16-color set
 color8="{{colors.surface_variant.default.hex}}"
 color9="{{colors.error_container.default.hex}}"
 color10="{{colors.tertiary_container.default.hex}}"

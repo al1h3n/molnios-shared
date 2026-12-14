@@ -32,7 +32,7 @@ if [[ $COLORTERM =~ ^(truecolor|24bit)$ ]]; then
     BG=$'\033[48;2;40;40;40m'
 fi
 
-# Additional variables used by the repo() function
+# Additional variables used by repo() function
 _BLD=$'\033[1m'
 _RST=$RESET
 _YLW=$YELLOW

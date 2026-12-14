@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==========================================================
 # GPU usage script
-# Part of the MolniOS project.
+# Part of MolniOS project.
 # ==========================================================
 
 get_intel_usage() {

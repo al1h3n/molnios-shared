@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # molnios-colorgen.sh - Universal color system for MolniOS
-# Part of the MolniOS project.
+# Part of MolniOS project.
 # ==============================================================================
 # Unified color generation with configurable backend priority.
 # Supports: pywal16, wallust, matugen with automatic fallback.
-# Generates templates for all applications from a single color source.
+# Generates templates for all applications from single color source.
 #
 # USAGE
 #   molnios-colorgen.sh [FLAGS] <wallpaper> [video]

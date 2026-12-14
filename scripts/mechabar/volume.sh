@@ -7,7 +7,7 @@
 #   - libnotify (notify-send)
 #
 # Author:  Jesse Mirabel <sejjymvm@gmail.com>
-# Date:    September 07, 2025
+# Date: September 07, 2025
 # License: MIT
 
 VALUE=2

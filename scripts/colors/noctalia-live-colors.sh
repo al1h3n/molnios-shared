@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # noctalia-live-colors - pushes Noctalia's generated Kitty theme into every
-# running Kitty window as soon as it changes, so terminal colors follow the
-# wallpaper/accent live instead of only after a manual reload/restart.
+# running Kitty window as soon as it changes, so terminal colors follow
+# wallpaper/accent live instead of only after manual reload/restart.
 #
-# Noctalia rewrites ~/.config/kitty/themes/noctalia.conf via an atomic
-# replace (write temp file, rename over the target). A watch on that single
-# file's inode would silently stop seeing changes after the first rename, so
-# this watches the parent *directory* and reacts to the filename instead.
+# Noctalia rewrites ~/.config/kitty/themes/noctalia.conf via atomic
+# replace (write temp file, rename over target). watch on that single
+# file's inode would silently stop seeing changes after first rename, so
+# this watches parent *directory* and reacts to filename instead.
 #
 # Requires kitty.conf to have `allow_remote_control yes` and
 # `listen_on unix:${XDG_RUNTIME_DIR}/kitty-borderline-{kitty_pid}` (see
-# molnios-shared/config/kitty/kitty.conf) - that's what creates the sockets
+# molnios-shared/config/kitty/kitty.conf) - that's what creates sockets
 # this script pushes colors through.
-# Part of the MolniOS project.
+# Part of MolniOS project.
 # ==============================================================================
 
 set -uo pipefail
@@ -42,7 +42,7 @@ push(){
     done
 }
 
-# Apply once at startup in case the theme changed while this service was down
+# Apply once at startup in case theme changed while this service was down
 # (e.g. wallpaper switched before login).
 push
 

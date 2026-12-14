@@ -30,7 +30,7 @@ _bool_toggle() {
 
 # Helper to convert CSS-style gaps into Hyprland 0.55+ Lua tables
 _format_css_gaps() {
-    # Replace commas with spaces, trim extra spaces, and read into an array
+    # Replace commas with spaces, trim extra spaces, and read into array
     local cleaned=$(echo "$1" | tr ',' ' ' | tr -s ' ' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
     read -ra arr <<< "$cleaned"
 
@@ -39,7 +39,7 @@ _format_css_gaps() {
     if [[ $count -eq 0 ]]; then
         echo "0"
     elif [[ $count -eq 1 ]]; then
-        # Lua accepts a raw integer if all sides are equal
+        # Lua accepts raw integer if all sides are equal
         echo "${arr[0]}"
     elif [[ $count -eq 2 ]]; then
         # Top/Bottom = 1st | Right/Left = 2nd
@@ -134,7 +134,7 @@ hypr_select_monitor(){
     fi
 
     # show_menu already renders through whatever backend is active - gum on tui,
-    # rofi/yad otherwise. The old path here wrote three temp files and spawned a
+    # rofi/yad otherwise. old path here wrote three temp files and spawned
     # terminal just to run `gum choose` behind the framework's back.
     local idx
     idx=$(show_menu "Select Monitor" "Choose a monitor:" "${monitors[@]}")
@@ -284,7 +284,7 @@ hypr_test_resolution(){
     hypr_set_setting "hl.monitor({ output = '$monitor', mode = '${mode_str}', position = '0x0', scale = $current_scale })"
 
     # A blind `sleep 10` restored a mode that may well have been fine. gum's
-    # timeout keeps the same 10s safety net but lets a working mode be kept.
+    # timeout keeps same 10s safety net but lets working mode be kept.
     if exists gum && gum confirm --timeout=10s --default=no "Keep $mode_str?";then
         notify "Kept $mode_str"
         return
@@ -354,7 +354,7 @@ hypr_toggle_tearing(){
 hypr_toggle_cursor_zoom(){
     local current
     current=$(hypr_get_setting "cursor:zoom_factor")
-    # At 1.0 (no zoom) → ask for a factor.  Otherwise → toggle off.
+    # At 1.0 (no zoom) → ask for factor. Otherwise → toggle off.
     if [[ -z "$current" ]] || awk "BEGIN{exit !($current <= 1.05)}"; then
         local new_val
         new_val=$(show_setting_input "Cursor Zoom" \
@@ -372,11 +372,11 @@ hypr_toggle_cursor_zoom(){
     fi
 }
 
-# Liquid Glass (hyprglass plugin). The plugin is loaded from hyprglass.lua at
-# parse time, so the toggle is load/unload: flipping plugin:hyprglass:enabled
-# would not reach the windows that carry a hyprglass_enabled tag, since tags
-# override the global. Hyprland re-parses the config after a load, which is what
-# re-applies the presets and layer whitelist.
+# Liquid Glass (hyprglass plugin). plugin is loaded from hyprglass.lua at
+# parse time, so toggle is load/unload: flipping plugin:hyprglass:enabled
+# would not reach windows that carry hyprglass_enabled tag, since tags
+# override global. Hyprland re-parses config after load, which is what
+# re-applies presets and layer whitelist.
 hypr_toggle_glass(){
     local so="/etc/profiles/per-user/$USER/lib/libhyprglass.so"
     [[ -f "$so" ]] || { notify_error "hyprglass not installed:\n$so"; return 1; }
@@ -388,7 +388,7 @@ hypr_toggle_glass(){
     fi
 }
 
-# Liquid Glass preset. The three presets mirror the macOS 27 transparency
+# Liquid Glass preset. three presets mirror macOS 27 transparency
 # slider; see config/hyprland/modules/hyprglass.lua.
 hypr_glass_preset(){
     hyprctl plugin list | grep -q hyprglass || {
@@ -403,7 +403,7 @@ hypr_glass_preset(){
     idx=$(show_menu "Liquid Glass Preset" "Transparency, clear to frosted:" "${labels[@]}")
     [[ -z "$idx" ]] || [[ ! "$idx" =~ ^[0-9]+$ ]] && return
 
-    # hyprctl keyword is refused by the lua parser, so the plugin's own lua
+    # hyprctl keyword is refused by lua parser, so plugin's own lua
     # namespace is called through eval instead.
     hypr_set_setting "hl.plugin.hyprglass.config({ default_preset = '${presets[$idx]}' })"
     notify "Liquid Glass preset: ${labels[$idx]}"

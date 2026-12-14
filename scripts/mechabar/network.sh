@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Connect to a Wi-Fi network
+# Connect to Wi-Fi network
 #
 # Dependencies:
 #   - networkmanager (nmcli)
@@ -8,7 +8,7 @@
 #   - libnotify (notify-send)
 #
 # Author:  Jesse Mirabel <sejjymvm@gmail.com>
-# Date:    August 11, 2025
+# Date: August 11, 2025
 # License: MIT
 
 print_help() {

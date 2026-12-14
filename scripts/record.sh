@@ -7,7 +7,7 @@
 #                                             yyyyy
 # Support - al1h3n(tg,ds) | Donate me - ko-fi.com/al1h3n
 # Molniux Recorder v1 - First release.
-# Part of the MolniOS project.
+# Part of MolniOS project.
 
 # n - number, s - string, d - dir, x - none.
 # -R: Set resolution [W:H]
@@ -15,7 +15,7 @@
 # -c: Set Codec [s]
 # -g: Geometry (from slurp) [s]
 # -f: Output file [d]
-# -a: Audio (if flag was set) [x]
+# -: Audio (if flag was set) [x]
 # -o: Use OBS Studio instead of wf-recorder [x]
 
 # ==============================================================================
@@ -35,7 +35,7 @@ exists(){
 	command -v "$1" &>/dev/null
 }
 
-# 1. Parse command line arguments (e.g., -a for audio).
+# 1. Parse command line arguments (e.g., -for audio).
 while getopts "R:r:c:g:f:ao" opt;do
   case $opt in
     R)
@@ -83,7 +83,7 @@ fi
 
 # 2.2. OBS case.
 if pgrep -x obs > /dev/null;then
-    # Send SIGINT to OBS to stop recording gracefully and save the file.
+    # Send SIGINT to OBS to stop recording gracefully and save file.
     pkill -INT -x obs
     notify-send -t 3000 "OBS Recording stopped" "File saved via OBS."
     exit 0

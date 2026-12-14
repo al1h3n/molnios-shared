@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shazam - recognise the song that is playing (5 s of the speakers' output).
+# shazam - recognise song that is playing (5 s of speakers' output).
 # Needs songrec, jq and PipeWire's pw-record. -d prints debug notifications.
 debug_notify(){
     [[ "$DEBUG" == "1" ]] || return 0
@@ -30,7 +30,7 @@ notify "Listening for 5 seconds.."
 tmpf=$(mktemp --suffix=.wav "${XDG_RUNTIME_DIR:-/tmp}/shazam_XXXXXX")
 trap 'rm -f "$tmpf"' EXIT
 
-# stream.capture.sink: record the default output's monitor (what you hear),
+# stream.capture.sink: record default output's monitor (what you hear),
 # not the microphone. Replaces `parec --device=$(pactl get-default-sink).monitor`.
 debug_notify "Recording the default sink's monitor"
 timeout 5 pw-record -P '{ stream.capture.sink = true }' "$tmpf"

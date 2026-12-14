@@ -7,11 +7,11 @@
 # Is possible to change the number of columns passing a number as the first parameter (default=16):
 # ./test-fonts.sh 8
 
-# Given an array of decimal numbers print all unicode codepoint.
+# Given array of decimal numbers print all unicode codepoint.
 function print-decimal-unicode-range() {
   local originalSequence=("$@")
   local counter=0
-  # Use alternating colors to see which symbols extend out of the bounding
+  # Use alternating colors to see which symbols extend out of bounding
   # box.
   local bgColorBorder='\033[48;5;8m'
   local bgColorCode='\033[48;5;246m'

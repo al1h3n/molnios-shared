@@ -13,8 +13,8 @@ pkgs.mkShell {
     golangci-lint
   ];
 
-  # Keep module/build caches inside the project instead of ~/go, so deleting
-  # the checkout actually reclaims the space.
+  # Keep module/build caches inside project instead of ~/go, so deleting
+  # checkout reclaims space.
   shellHook = ''
     export GOPATH="$PWD/.go"
     export GOBIN="$GOPATH/bin"

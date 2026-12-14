@@ -8,7 +8,7 @@
 # Support - al1h3n(tg,ds) | Donate me - ko-fi.com/al1h3n
 # telegram.sh — Unified launcher for Telegram clients
 # Priority: 64Gram → Kotatogram → Ayugram → telegram‑desktop (official)
-# Part of the MolniOS project.
+# Part of MolniOS project.
 # ==============================================================================
 
 for bin in \

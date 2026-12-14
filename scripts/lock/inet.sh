@@ -7,7 +7,7 @@
 #                                             yyyyy
 # Support - al1h3n(tg,ds) | Donate me - ko-fi.com/al1h3n
 # Internet widget v1 - first release.
-# Part of the MolniOS project.
+# Part of MolniOS project.
 # ==============================================================================
 
 WIFI_STATUS=$(nmcli -t -f ACTIVE,SSID dev wifi | grep '^yes' | cut -d: -f2)

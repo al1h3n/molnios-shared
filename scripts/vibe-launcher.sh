@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Open a terminal in a directory and run a command there (claude, opencode, ...).
+# Open terminal in directory and run command there (claude, opencode, ...).
 #
 #   launcher.sh                          # pick everything interactively
 #   launcher.sh ~/src/app                # pick the rest interactively
@@ -68,7 +68,7 @@ TERMINAL=auto; CUSTOM_CMD=""; START_DIR=""; APP=""
 if [ -f "$CONF" ]; then
     # The case below is the filter: comment lines key off as "#   NAME" and so
     # never match. Values keep any "=" they contain; a trailing CR is dropped
-    # so a config saved with Windows line endings still parses.
+    # so config saved with Windows line endings still parses.
     while IFS='=' read -r key val || [ -n "$key" ]; do
         val="${val%$'\r'}"
         case "$key" in
@@ -87,10 +87,10 @@ fi
 
 # --- pickers ----------------------------------------------------------------
 
-# Prints the chosen line, or nothing when the user cancels. gum and fzf both
+# Prints chosen line, or nothing when user cancels. gum and fzf both
 # exit non-zero on cancel, which under "set -e" would kill the script from
-# inside a command substitution, so every branch swallows that status and lets
-# the caller decide what an empty answer means.
+# inside command substitution, so every branch swallows that status and lets
+# caller decide what empty answer means.
 choose() {
     local header="$1"; shift
     if have gum; then
@@ -158,19 +158,19 @@ if [ "$TERMINAL" = ask ]; then
     [ -n "$TERMINAL" ] || die "no terminal chosen"
 fi
 if [ "$TERMINAL" = auto ]; then
-    # Started from a terminal already: reuse it rather than opening a second
-    # one. The tty test lives here and not in detect_terminal because that runs
-    # inside a command substitution, where stdout is a pipe and never a tty.
-    # A launcher fired from a hotkey, .desktop entry or menu has no tty and
-    # falls through to the window-opening precedence list.
+    # Started from terminal already: reuse it rather than opening second
+    # one. tty test lives here and not in detect_terminal because that runs
+    # inside command substitution, where stdout is pipe and never tty.
+    # Launcher fired from hotkey, .desktop entry or menu has no tty and
+    # falls through to window-opening precedence list.
     if [ -t 0 ] && [ -t 1 ]; then TERMINAL=here; else TERMINAL="$(detect_terminal)"; fi
 fi
 
 # --- launch -----------------------------------------------------------------
 
 # Native path for the terminals that are Windows programs: under git-bash $DIR
-# is a /c/... path they cannot open. On Linux and macOS cygpath is absent and
-# this is the identity.
+# is /c/... path they cannot open. On Linux and macOS cygpath is absent and
+# this is identity.
 win_path() { if have cygpath; then cygpath -w "$1"; else printf '%s' "$1"; fi; }
 DIR_NATIVE="$(win_path "$DIR")"
 SHELL_BIN="${SHELL:-/bin/bash}"
@@ -182,16 +182,16 @@ if [ "$DRY_RUN" = 1 ]; then
     exit 0
 fi
 
-# Detached on purpose. Run in the foreground and the terminal becomes a child
-# of the shell that started the launcher: that shell stays blocked for the
-# whole session, and closing it takes the terminal and whatever is running
+# Detached on purpose. Run in foreground and terminal becomes child
+# of shell that started launcher: that shell stays blocked for
+# whole session, and closing it takes terminal and whatever is running
 # inside it down too.
 spawn() { nohup "$@" >/dev/null 2>&1 & disown; }
 
 case "$TERMINAL" in
     here)
-        # No new window: exec so the command inherits this terminal outright
-        # instead of running under a launcher that would linger as its parent.
+        # No new window: exec so command inherits this terminal outright
+        # instead of running under launcher that would linger as its parent.
         cd "$DIR" && eval "exec $APP" ;;
     wezterm)   spawn wezterm start --cwd "$DIR_NATIVE" -- "$SHELL_BIN" -lc "$INNER_CMD" ;;
     kitty)     spawn kitty --directory "$DIR" "$SHELL_BIN" -lc "$INNER_CMD" ;;
@@ -199,7 +199,7 @@ case "$TERMINAL" in
     alacritty) spawn alacritty --working-directory "$DIR" -e "$SHELL_BIN" -lc "$INNER_CMD" ;;
     xterm)     spawn xterm -e "$SHELL_BIN" -lc "$INNER_CMD" ;;
     macterm)
-        # Goes inside an AppleScript string literal, so backslashes and double
+        # Goes inside AppleScript string literal, so backslashes and double
         # quotes have to be escaped first.
         ESCAPED="$(printf '%s' "$INNER_CMD" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')"
         osascript -e "tell application \"Terminal\" to do script \"$ESCAPED\"" ;;
@@ -214,9 +214,9 @@ case "$TERMINAL" in
         [ -n "$CUSTOM_CMD" ] || die "terminal is custom but no CUSTOM_CMD or --custom-cmd"
         LINE="${CUSTOM_CMD//@DIR@/$DIR}"
         LINE="${LINE//@CMD@/$INNER_CMD}"
-        # The template is your own line of shell, so it is run as shell. Prefer
+        # Template is your own line of shell, so it is run as shell. Prefer
         # $LAUNCH_DIR / $LAUNCH_CMD over @DIR@ / @CMD@ when a path may contain
-        # characters the shell treats specially.
+        # characters shell treats specially.
         LAUNCH_DIR="$DIR" LAUNCH_CMD="$APP" eval "$LINE" ;;
     none|*)
         printf 'launcher: no supported terminal found, running here\n' >&2

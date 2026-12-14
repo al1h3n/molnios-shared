@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Exit immediately if a command fails
+# Exit immediately if command fails
 set -euo pipefail
 
 show_help() {
@@ -187,7 +187,7 @@ get_os_default_brightness() {
     fi
 
     # 2. OS Level / Systemd Backlight Best-Effort (Internal Displays)
-    # Checks the systemd state daemon file where the OS natively saves brightness per boot
+    # Checks systemd state daemon file where OS natively saves brightness per boot
     if [[ "$is_internal" == true && -d /sys/class/backlight ]]; then
         local backlight_dir
         backlight_dir=$(ls -1d /sys/class/backlight/* 2>/dev/null | head -1 || true)

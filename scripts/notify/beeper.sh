@@ -6,8 +6,8 @@
 # MM    MM  aaa aa  dddddd  eeeee    bbbbbb       yy     aaa aa lll 111 hh   hh 333333  nn   nn
 #                                             yyyyy
 # Support - al1h3n(tg,ds) | Donate me - ko-fi.com/al1h3n
-# beeper - create a notification.
-# Part of the MolniOS project.
+# beeper - create notification.
+# Part of MolniOS project.
 # ==============================================================================
 
 # Optional: verbose mode.
@@ -16,7 +16,7 @@
 # Check if notification should be disabled.
 case "$SWAYNC_APP_NAME" in blueman*) exit 0 ;; esac
 
-# 1. Definitions. If custom file is provided, it'll be the dominant sound.
+# 1. Definitions. If custom file is provided, it'll be dominant sound.
 DEFAULT_SOUND=$MOLNIOS_DIR/sfx/notifications/breeze.mp3
 if [ -f "$1" ];then
     FILE=$1

@@ -12,7 +12,7 @@ echo -e "\e[38;2;51;204;254mReload\e[38;2;0;255;153mus \e[38;2;11;206;217mby\033
 pids(){ # PIDs of a running program.
 	# pgrep -x matches /proc/PID/comm, which is capped at 15 characters and on
 	# NixOS holds the wrapper name ".<program>-wrapped" (noctalia -> ".noctalia-wrapp").
-	# So resolve /proc/PID/exe instead and strip the wrapper decoration.
+	# So resolve /proc/PID/exe instead and strip wrapper decoration.
 	local dir pid exe base found=""
 	for dir in /proc/[0-9]*; do
 		pid="${dir#/proc/}"
@@ -60,8 +60,8 @@ session_env(){ # Session variables of the graphical session owned by uid $1, fir
 	local uid="$1" dir pid line key list want
 	want='^(WAYLAND_DISPLAY|XDG_RUNTIME_DIR|XDG_CURRENT_DESKTOP|DBUS_SESSION_BUS_ADDRESS|DISPLAY|XAUTHORITY|HYPRLAND_INSTANCE_SIGNATURE|MOLNIOS_DIR|HOME|PATH)='
 	declare -A seen
-	# The compositor carries the login PATH, HOME and MOLNIOS_DIR but never WAYLAND_DISPLAY,
-	# which only its children get. Read the compositor first, then everything else.
+	# Compositor carries login PATH, HOME and MOLNIOS_DIR but never WAYLAND_DISPLAY,
+	# which only its children get. Read compositor first, then everything else.
 	list="$(pids niri) $(pids Hyprland) $(pids sway) $(pids river)"
 	for dir in /proc/[0-9]*; do list="$list ${dir#/proc/}"; done
 	for pid in $list; do
@@ -77,8 +77,8 @@ session_env(){ # Session variables of the graphical session owned by uid $1, fir
 }
 
 # Never act as root. Root has no Wayland socket and no user PATH, so every IPC
-# reload fails, the restart fallback kills the user daemons and cannot start them
-# again. Drop back into the real session instead.
+# reload fails, restart fallback kills user daemons and cannot start them
+# again. Drop back into real session instead.
 if [ "$(id -u)" -eq 0 ];then
 	TARGET="${SUDO_USER:-${DOAS_USER:-}}"
 	if [ -n "$TARGET" ] && [ "$TARGET" != root ];then
@@ -97,7 +97,7 @@ fi
 CONF="$MOLNIOS_DIR/config"
 
 # 1.1. Wallpaper engines.
-# Clear the cache before repainting, otherwise the stale cache is what gets drawn.
+# Clear cache before repainting, otherwise stale cache is what gets drawn.
 if exists swww-daemon;then
 	swww clear-cache &>/dev/null
 	reloaded swww-daemon
@@ -122,7 +122,7 @@ fi
 # 	fi
 # fi
 if exists noctalia;then # Noctalia v5.
-	# Native IPC reload keeps the bar, dock and widgets alive. Restart only if it fails.
+	# Native IPC reload keeps bar, dock and widgets alive. Restart only if it fails.
 	if noctalia msg config-reload &>/dev/null;then
 		noctalia msg dock-reload &>/dev/null
 		reloaded noctalia

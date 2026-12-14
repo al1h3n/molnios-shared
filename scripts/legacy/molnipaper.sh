@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # molnipaper.sh - Dynamic terminal color theming for MolniOS
-# Part of the MolniOS project.
+# Part of MolniOS project.
 # ==============================================================================
-# Called by waypaper as a post_command, or directly from the terminal.
+# Called by waypaper as post_command, or directly from terminal.
 #
 # USAGE
 #   molnipaper.sh [FLAGS] <wallpaper> [video]
@@ -200,7 +200,7 @@ if ! $BACKEND_FLAG_GIVEN; then
         _gt=$(_read GENERATE_TEMPLATES)
         [[ "$_gt" == "no"  || "$_gt" == "false" || "$_gt" == "0" ]] && GENERATE_TEMPLATES_FLAG=false
 
-        # Optional tuning keys — not required in the conf, safe to add
+        # Optional tuning keys — not required in conf, safe to add
         _s=$(_read SATURATE);        [[ -n "$_s"  ]] && SATURATE="$_s"
         _ms=$(_read MATUGEN_SCHEME); [[ -n "$_ms" ]] && MATUGEN_SCHEME="$_ms"
         _mm=$(_read MATUGEN_MODE);   [[ -n "$_mm" ]] && MATUGEN_MODE="$_mm"
@@ -324,14 +324,14 @@ run_pywal(){
 }
 
 # matugen applies colors system-wide via its template system.
-# For terminal recoloring add a sequences template to ~/.config/matugen/config.toml:
+# For terminal recoloring add sequences template to ~/.config/matugen/config.toml:
 #
 #   [config.custom_templates]
 #   sequences = { input_path = "~/.config/matugen/templates/sequences",
 #                 output_path = "~/.cache/matugen/sequences" }
 #
-# The template should emit OSC escape codes (same format as pywal's sequences file).
-# Use scheme-vibrant for the most saturated output on dark / transparent terminals.
+# Template should emit OSC escape codes (same format as pywal's sequences file).
+# Use scheme-vibrant for most saturated output on dark / transparent terminals.
 run_matugen(){
     command -v matugen &>/dev/null || _die "matugen not found. Is it installed?"
 
@@ -346,20 +346,20 @@ run_matugen(){
         wal_src="$SOURCE_FILE"
     fi
 
-    # --type and --mode are global matugen options (before the subcommand)
+    # --type and --mode are global matugen options (before subcommand)
     matugen --type "${MATUGEN_SCHEME:-scheme-tonal-spot}" \
             --mode "${MATUGEN_MODE:-dark}" \
             image "$wal_src"
     local ret=$?
     [[ -n "$tmp_frame" ]] && rm -f "$tmp_frame"
 
-    # Broadcast terminal sequences if a sequences template is configured
+    # Broadcast terminal sequences if sequences template is configured
     local seq="${XDG_CACHE_HOME:-$HOME/.cache}/matugen/sequences"
     if [[ -f "$seq" ]]; then
         _broadcast_sequences "$seq"
         _save_state "$seq"
     else
-        # Fallback: a pywal-compat template may write to the wal path instead
+        # Fallback: pywal-compat template may write to wal path instead
         local wal_seq="${XDG_CACHE_HOME:-$HOME/.cache}/wal/sequences"
         if [[ -f "$wal_seq" ]]; then
             _broadcast_sequences "$wal_seq"

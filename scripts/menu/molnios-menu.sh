@@ -181,6 +181,33 @@ rofi_show_input() {
     _rofi_command "${rofi_args[@]}" < /dev/null 2>/dev/null
 }
 
+# 5. walker / yofi backends: dmenu-style launchers (options on stdin, choice
+# on stdout). Neither has a separate message line, so title and prompt share
+# the placeholder/prompt, on one line.
+_one_line() { local s="$1: $2"; printf '%s' "${s//$'\n'/ · }"; }
+
+walker_show_menu() {
+    local title="$1" prompt="$2"
+    shift 2
+    # --index prints the chosen row number, like rofi's -format i.
+    printf '%s\n' "$@" | walker --dmenu --index --placeholder "$(_one_line "$title" "$prompt")" 2>/dev/null || echo ""
+}
+
+walker_show_input() {
+    walker --dmenu --inputonly --placeholder "$(_one_line "$1" "$2")" < /dev/null 2>/dev/null
+}
+
+# yofi prints the chosen text, not its index: map it back to the row number.
+yofi_show_menu() {
+    local title="$1" prompt="$2" choice i
+    shift 2
+    choice=$(printf '%s\n' "$@" | yofi --prompt "$(_one_line "$title" "$prompt")" dialog 2>/dev/null) || { echo ""; return; }
+    for ((i = 1; i <= $#; i++)); do
+        [[ "${!i}" == "$choice" ]] && { echo $((i - 1)); return; }
+    done
+    echo ""
+}
+
 # 6. YAD backend.
 yad_show_menu() {
     local title="$1"
@@ -390,8 +417,14 @@ show_menu() {
         tui)
             tui_show_menu "$title" "$prompt" "${options[@]}"
             ;;
+        walker)
+            walker_show_menu "$title" "$prompt" "${options[@]}"
+            ;;
+        yofi)
+            yofi_show_menu "$title" "$prompt" "${options[@]}"
+            ;;
         *)
-            echo "ERROR: No supported backend found (rofi, yad, or tui)" >&2
+            echo "ERROR: No supported backend found (rofi, yad, walker, yofi or tui)" >&2
             exit 1
             ;;
     esac
@@ -417,6 +450,15 @@ show_input() {
             ;;
         tui)
             tui_show_input "$title" "$prompt" "$default"
+            ;;
+        walker)
+            walker_show_input "$title" "$prompt"
+            ;;
+        yofi)
+            # yofi has no free-text mode: walker or rofi if present, else a terminal.
+            if command -v walker &>/dev/null; then walker_show_input "$title" "$prompt"
+            elif command -v rofi &>/dev/null; then rofi_show_input "$title" "$prompt" "$default"
+            else shell_show_input "$title" "$prompt" "$default"; fi
             ;;
         terminal)
             shell_show_input "$title" "$prompt" "$default"
@@ -670,7 +712,7 @@ Usage: $0 [OPTIONS]
 
 OPTIONS:
     -p, --preset FILE       Load menu preset from FILE
-    -b, --backend BACKEND         Force menu backend (rofi, yad, tui, auto)
+    -b, --backend BACKEND         Force menu backend (rofi, yad, walker, yofi, tui, auto)
         --input-backend BACKEND   Force value-entry backend (rofi, yad, tui, terminal, auto)
     -r, --rofi-config FILE  Custom rofi config file path
     -d, --debug             Enable debug mode

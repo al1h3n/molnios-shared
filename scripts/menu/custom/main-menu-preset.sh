@@ -304,17 +304,11 @@ gamemode(){
 }
 
 # SOFTWARE UPDATE ACTION
+# v2: `molnios` is on PATH (Home Manager) and runs as the user, asking for
+# sudo only where it must. Sweeper is a systemd unit (NixOS, system-manager).
 software_update(){
-    local installer=/usr/local/bin/molnios.sh
-    local sweeper=/usr/local/bin/sweeper/sweeper.sh
-    local su=""
-
-    exists doas && su=doas
-    [[ -z "$su" ]] && exists sudo && su=sudo
-    [[ -z "$su" ]] && { notify_error "Neither doas nor sudo found"; return 1; }
-
-    [[ -x "$installer" || -f "$installer" ]] || {
-        notify_error "Installer not symlinked:\n$installer\nRun molnios.sh once to create it."
+    exists molnios || {
+        notify_error "molnios not found.\nRun molnios-install/molnios.sh once."
         return 1
     }
 
@@ -324,8 +318,11 @@ software_update(){
     notify "Starting system update..."
     $term_cmd bash -c "
         echo 'Starting system update...'
-        $su sh '$installer' -f -dp -nb
-        [ -f '$sweeper' ] && $su sh '$sweeper'
+        molnios --update
+        if systemctl cat sweeper.service >/dev/null 2>&1;then
+            echo 'Cleaning up (sweeper)...'
+            sudo systemctl start sweeper.service
+        fi
         echo
         if command -v gum >/dev/null 2>&1;then
             gum confirm 'Update finished. Close this window?' && exit 0

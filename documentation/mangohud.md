@@ -12,4 +12,4 @@ Mangohud is a great tool like RTSS on Windows to show FPS.<br>
 
 ### How to enable mangohud in game.
 - `prismlauncher`: enable in `Minecraft` section.<br>
-- `Steam`: add `MANGOHUD_CONFIGFILE=$L_PATH/config/mangohud-gaming.conf mangohud gamemoderun %COMMAND%` in game launch settings.<br>
+- `Steam`: add `MANGOHUD_CONFIGFILE=$MOLNIOS_DIR/config/mangohud-gaming.conf mangohud gamemoderun %COMMAND%` in game launch settings.<br>

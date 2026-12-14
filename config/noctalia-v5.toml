@@ -24,7 +24,7 @@ order = [ "Main" ]
 
         [bar.Main.dead_zone.actions]
         left = "exec sh ~/.local/share/molnios/scripts/menu/launch-menu.sh --input-backend terminal"
-        middle = "exec kitty -c $L_PATH/config/kitty/kitty.conf"
+        middle = "exec kitty -c $MOLNIOS_DIR/config/kitty/kitty.conf"
         scroll_down = """exec hyprctl dispatch \"hl.dsp.focus({ workspace = 'm-1' })\"
 """
         scroll_up = """exec hyprctl dispatch \"hl.dsp.focus({ workspace = 'm+1' })\"
@@ -316,7 +316,7 @@ settings_show_advanced = true
 
     [[shell.session.actions]]
     action = "command"
-    command = "hyprlock -q -c $L_PATH/config/hypr/hyprlock.conf"
+    command = "hyprlock -q -c $MOLNIOS_DIR/config/hypr/hyprlock.conf"
     enabled = true
     label = "Hyprlock"
     variant = "default"
@@ -366,7 +366,7 @@ type = "custom_button"
 
     [widget.SwayNC.actions]
     left = "exec swaync-client -t"
-    right = "exec pkill swaync;swaync -c $L_PATH/config/swaync/swaync.json -s $L_PATH/config/swaync/swaync-style.css"
+    right = "exec pkill swaync;swaync -c $MOLNIOS_DIR/config/swaync/swaync.json -s $MOLNIOS_DIR/config/swaync/swaync-style.css"
 
 [widget.active_window]
 icon_size = 16

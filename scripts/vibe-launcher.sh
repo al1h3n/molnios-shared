@@ -8,7 +8,7 @@
 # Settings come from launcher.conf next to this script; flags override them.
 set -euo pipefail
 
-CONF=$L_PATH/config/vibe-launcher.conf
+CONF=$MOLNIOS_DIR/config/vibe-launcher.conf
 
 TERMINALS="here wezterm kitty ghostty alacritty xterm macterm powershell cmd custom"
 APPS="claude opencode"

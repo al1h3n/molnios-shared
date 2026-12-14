@@ -5,7 +5,7 @@ root=$(dirname "$(dirname "$(dirname "$(readlink -f "$0")")")")
 source "$root/scripts/menu/molnios-menu.sh"
 source "$root/scripts/menu/custom/modules/niri.sh"
 source "$root/scripts/menu/custom/modules/hyprland.sh"
-L_PATH=$root
+MOLNIOS_DIR=$root
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp" "$STATE_DIR"' EXIT

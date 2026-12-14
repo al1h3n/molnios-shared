@@ -265,10 +265,10 @@ fi
 
 alias y="yazi"
 alias yt="yt-x -p mpv --preview"
-alias fa="sh $scripts/fetch.sh -m $L_PATH/molnios-media/wallpapers/fastfetch/invincible_variants.mp4"
+alias fa="sh $scripts/fetch.sh -m $MOLNIOS_DIR/molnios-media/wallpapers/fastfetch/invincible_variants.mp4"
 alias fas="sh $scripts/fetch.sh -f"
 alias fast="sh $scripts/fetch.sh -m "
-alias nixfetch="sh $scripts/fetch.sh -f -m $L_PATH/images/nixglass.png -w 30 -p left"
+alias nixfetch="sh $scripts/fetch.sh -f -m $MOLNIOS_DIR/images/nixglass.png -w 30 -p left"
 alias ca="cava -p $conf/cava.ini"
 alias cat="bat -p"
 

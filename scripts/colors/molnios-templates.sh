@@ -64,14 +64,14 @@ ensure_dir(){
 }
 
 # Helper: resolve output path for files imported *relatively* by configs in the
-# molnios-shared tree (L_PATH/config/<sub>/).  When L_PATH is exported by
+# molnios-shared tree (MOLNIOS_DIR/config/<sub>/).  When MOLNIOS_DIR is exported by
 # colorgen.sh the generated file lands next to the importing config so the
 # relative @import / include works.  Falls back to ~/.config/<sub> when run
 # standalone so the script still works without colorgen.
 _cfg_out(){
     local sub="$1" file="$2"
-    if [[ -n "${L_PATH:-}" && -d "${L_PATH}/config/${sub}" ]]; then
-        echo "${L_PATH}/config/${sub}/${file}"
+    if [[ -n "${MOLNIOS_DIR:-}" && -d "${MOLNIOS_DIR}/config/${sub}" ]]; then
+        echo "${MOLNIOS_DIR}/config/${sub}/${file}"
     else
         echo "${CONFIG_DIR}/${sub}/${file}"
     fi

@@ -17,7 +17,7 @@
 case "$SWAYNC_APP_NAME" in blueman*) exit 0 ;; esac
 
 # 1. Definitions. If custom file is provided, it'll be the dominant sound.
-DEFAULT_SOUND=$L_PATH/sfx/notifications/breeze.mp3
+DEFAULT_SOUND=$MOLNIOS_DIR/sfx/notifications/breeze.mp3
 if [ -f "$1" ];then
     FILE=$1
 else

@@ -51,7 +51,7 @@
 
 set -euo pipefail
 
-# ── Resolve L_PATH ────────────────────────────────────────────────────────────
+# ── Resolve MOLNIOS_DIR ────────────────────────────────────────────────────────────
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
@@ -371,7 +371,7 @@ run_matugen(){
 }
 
 run_borderline(){
-    local bscript="$L_PATH/scripts/colors/borderline.sh"
+    local bscript="$MOLNIOS_DIR/scripts/colors/borderline.sh"
     [[ -f "$bscript" ]] || _die "borderline.sh not found at: $bscript"
     sh "$bscript" "$SOURCE_FILE"
 }

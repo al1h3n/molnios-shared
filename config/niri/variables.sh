@@ -2,9 +2,9 @@
 
 set -a
 
-l_path=$L_PATH
-conf=$L_PATH/config
-scripts=$L_PATH/scripts
+l_path=$MOLNIOS_DIR
+conf=$MOLNIOS_DIR/config
+scripts=$MOLNIOS_DIR/scripts
 
 shell=sh
 terminal="wezterm start --" # For Noctalia v5 color generation.

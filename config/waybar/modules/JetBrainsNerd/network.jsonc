@@ -9,7 +9,7 @@
         "tooltip-format-ethernet": "󰈀 {ifname}\n{ipaddr}/{cidr}\n⬇ {bandwidthDownBytes} ⬆ {bandwidthUpBytes}",
         "tooltip-format-wifi": "{icon} {essid} ({signalStrength}%)\n{ipaddr}/{cidr}\n⬇ {bandwidthDownBytes} ⬆ {bandwidthUpBytes}",
         "tooltip-format-disconnected": "Disconnected",
-        "on-click": "kitty -c $L_PATH/config/kitty -e ~/.local/share/molnios/scripts/mechabar/network.sh",
+        "on-click": "kitty -c $MOLNIOS_DIR/config/kitty -e ~/.local/share/molnios/scripts/mechabar/network.sh",
         "on-click-right": "sh ~/.local/share/molnios/scripts/toggle-network.sh"
     },
 
@@ -21,6 +21,6 @@
         "tooltip-format": "Bluetooth\n{controller_alias}",
         "tooltip-format-connected": "{controller_alias}\n\n{device_enumerate}",
         "tooltip-format-enumerate-connected": "  {device_alias}",
-        "on-click": "kitty -c $L_PATH/config/kitty -e ~/.local/share/molnios/scripts/mechabar/bluetooth.sh"
+        "on-click": "kitty -c $MOLNIOS_DIR/config/kitty -e ~/.local/share/molnios/scripts/mechabar/bluetooth.sh"
     }
 }

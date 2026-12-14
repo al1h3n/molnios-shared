@@ -58,9 +58,9 @@ skipped(){ echo -e "  ${YELLOW}$1${RESET} is not installed, skipped."; }
 
 session_env(){ # Session variables of the graphical session owned by uid $1, first value wins.
 	local uid="$1" dir pid line key list want
-	want='^(WAYLAND_DISPLAY|XDG_RUNTIME_DIR|XDG_CURRENT_DESKTOP|DBUS_SESSION_BUS_ADDRESS|DISPLAY|XAUTHORITY|HYPRLAND_INSTANCE_SIGNATURE|L_PATH|HOME|PATH)='
+	want='^(WAYLAND_DISPLAY|XDG_RUNTIME_DIR|XDG_CURRENT_DESKTOP|DBUS_SESSION_BUS_ADDRESS|DISPLAY|XAUTHORITY|HYPRLAND_INSTANCE_SIGNATURE|MOLNIOS_DIR|HOME|PATH)='
 	declare -A seen
-	# The compositor carries the login PATH, HOME and L_PATH but never WAYLAND_DISPLAY,
+	# The compositor carries the login PATH, HOME and MOLNIOS_DIR but never WAYLAND_DISPLAY,
 	# which only its children get. Read the compositor first, then everything else.
 	list="$(pids niri) $(pids Hyprland) $(pids sway) $(pids river)"
 	for dir in /proc/[0-9]*; do list="$list ${dir#/proc/}"; done
@@ -93,8 +93,8 @@ if [ "$(id -u)" -eq 0 ];then
 	exit 1
 fi
 
-: "${L_PATH:=$HOME/.local/share/molnios}"
-CONF="$L_PATH/config"
+: "${MOLNIOS_DIR:=$HOME/.local/share/molnios}"
+CONF="$MOLNIOS_DIR/config"
 
 # 1.1. Wallpaper engines.
 # Clear the cache before repainting, otherwise the stale cache is what gets drawn.

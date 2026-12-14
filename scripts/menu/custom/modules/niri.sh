@@ -501,7 +501,7 @@ _niri_current_scale(){
 }
 
 _niri_default_scale(){
-    local output="$1" source="${L_PATH:-$HOME/.local/share/molnios}/config/niri/modules/monitors.kdl"
+    local output="$1" source="${MOLNIOS_DIR:-$HOME/.local/share/molnios}/config/niri/modules/monitors.kdl"
     awk -v OUT="$output" '
         $1=="output" { active=($2=="\"" OUT "\"") }
         active && $1=="scale" { print $2; found=1; exit }

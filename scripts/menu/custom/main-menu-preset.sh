@@ -71,7 +71,7 @@ _TERM_PRIORITY=(wezterm kitty ghostty alacritty xterm)
 _term_launch_prefix(){
     local term="$1"
     case "$term" in
-        wezterm)   exists wezterm   && echo "wezterm --config-file $L_PATH/config/wezterm/wezterm.lua start --class floating --" ;;
+        wezterm)   exists wezterm   && echo "wezterm --config-file $MOLNIOS_DIR/config/wezterm/wezterm.lua start --class floating --" ;;
         kitty)     exists kitty     && echo "kitty --class floating -e" ;;
         ghostty)   exists ghostty   && echo "ghostty -e" ;;
         alacritty) exists alacritty && echo "alacritty -e" ;;
@@ -147,7 +147,7 @@ open_terminal(){
 # POWER OPTIONS ACTIONS
 power_lock(){
     notify "Locking session..."
-    hyprlock -q -c "$L_PATH/config/hypr/hyprlock.conf"
+    hyprlock -q -c "$MOLNIOS_DIR/config/hypr/hyprlock.conf"
 }
 
 power_shutdown(){
@@ -187,7 +187,7 @@ power_brightness(){
         return 1
     fi
 
-    if sh "$L_PATH/scripts/brightness.sh" "$input";then
+    if sh "$MOLNIOS_DIR/scripts/brightness.sh" "$input";then
         notify "Brightness: $input"
     else
         notify_error "Brightness adjustment failed"
@@ -225,7 +225,7 @@ connection_bluetooth(){
 
 # THEMES & COLORS ACTIONS
 theme_list_themes(){
-    local theme_dir="$L_PATH/molnios-themes"
+    local theme_dir="$MOLNIOS_DIR/molnios-themes"
     if [[ -d "$theme_dir" ]];then
         find "$theme_dir" -maxdepth 1 -type d -not -path "$theme_dir" -printf "%f\n" | sort
     else
@@ -296,11 +296,11 @@ open_active_compositor_menu() {
 }
 
 compositor_reload(){
-    sh "$L_PATH/scripts/reloadus.sh"
+    sh "$MOLNIOS_DIR/scripts/reloadus.sh"
 }
 
 gamemode(){
-    sh $L_PATH/scripts/gamemode.sh
+    sh $MOLNIOS_DIR/scripts/gamemode.sh
 }
 
 # SOFTWARE UPDATE ACTION

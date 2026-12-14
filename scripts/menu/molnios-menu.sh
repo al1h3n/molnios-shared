@@ -12,7 +12,7 @@ MENU_STACK=()
 DEBUG_MODE=0
 BACKEND="auto"
 INPUT_BACKEND="auto"
-L_PATH="${L_PATH:-$HOME/.local/share/molnios}"
+MOLNIOS_DIR="${MOLNIOS_DIR:-$HOME/.local/share/molnios}"
 ROFI_CONFIG=""
 
 # Temporary state directory (cleared on reboot)
@@ -139,10 +139,10 @@ rofi_show_menu() {
         else
             debug "WARNING: Custom rofi config not found: $ROFI_CONFIG"
         fi
-    elif [[ -f $L_PATH/config/rofi-menu.rasi ]];then
+    elif [[ -f $MOLNIOS_DIR/config/rofi-menu.rasi ]];then
         # Use default menu config
-        rofi_config="-config $L_PATH/config/rofi-menu.rasi"
-        debug "Using default rofi config: $L_PATH/config/rofi-menu.rasi"
+        rofi_config="-config $MOLNIOS_DIR/config/rofi-menu.rasi"
+        debug "Using default rofi config: $MOLNIOS_DIR/config/rofi-menu.rasi"
     else
         rofi_config="-config ~/.config/rofi/config.rasi"
         debug "Using default rofi config: ~/.config/rofi/config.rasi"
@@ -172,8 +172,8 @@ rofi_show_input() {
     local -a rofi_args=(-dmenu -p "$prompt" -mesg "$title" -filter "$default")
     if [[ -n "$ROFI_CONFIG" && -f "$ROFI_CONFIG" ]];then
         rofi_args+=(-config "$ROFI_CONFIG")
-    elif [[ -f "$L_PATH/config/rofi-menu.rasi" ]];then
-        rofi_args+=(-config "$L_PATH/config/rofi-menu.rasi")
+    elif [[ -f "$MOLNIOS_DIR/config/rofi-menu.rasi" ]];then
+        rofi_args+=(-config "$MOLNIOS_DIR/config/rofi-menu.rasi")
     elif [[ -f "$HOME/.config/rofi/config.rasi" ]];then
         rofi_args+=(-config "$HOME/.config/rofi/config.rasi")
     fi

@@ -1,6 +1,5 @@
 ### Now
 - Decide: delete unreferenced scripts (no config, script or nix module calls them):
-  - `scripts/colors/matugen-template-colors.sh`
   - `scripts/debug/obashfuscator.sh`, `scripts/debug/test-fonts.sh`
   - `scripts/lock/playr.sh` (hyprlock uses `hyprsong.sh`)
   - `scripts/menu/test-defaults.sh`, `scripts/menu/test-yad.sh`, `scripts/radio/test-radio.sh`
@@ -12,6 +11,3 @@
 ### Later
 - Rofi animations in Niri.
 - SwayNC blur when Niri supports it.
-
-### Done
-- Color scheme (Noctalia).

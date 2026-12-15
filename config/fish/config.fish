@@ -121,6 +121,7 @@ alias vt="warp-cli registration new"
 alias sw="sweeper"
 alias ml="molnios" # on PATH from molnixos (Home Manager)
 alias gi="sh $scripts/gooker.sh"
+alias ny="curl https://raw.githubusercontent.com/al1h3n/bashshittycode/refs/heads/main/newyear.sh | sh"
 
 alias h3d="python $conf/hyprland/hypr3d-scenes.py"
 
@@ -216,7 +217,7 @@ if test (uname) != Darwin
     end
 
     alias pa="sh $scripts/debug/path.sh"
-    alias u="molnios --update" # repos + flake inputs + distro packages
+    alias u="molnios -u -dp" # repos + flake inputs + distro packages
     alias rec="sh $scripts/record.sh"
     alias mu="sh $scripts/shazam.sh 1"
     alias shazam="sh $scripts/shazam.sh 1"

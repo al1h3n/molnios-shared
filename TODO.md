@@ -11,3 +11,4 @@
 ### Later
 - Rofi animations in Niri.
 - SwayNC blur when Niri supports it.
+- Switch `.ini` config to `.lua` once ly 1.6 is released. Pay attention that `.ini` uses `null` while `.lua` uses `nil`.

@@ -1,12 +1,13 @@
+#!/usr/bin/env bash
 wallpaper_list_static(){
-    local wallpaper_dir="$L_PATH/molnios-media/wallpapers/static"
+    local wallpaper_dir="$MOLNIOS_DIR/molnios-media/wallpapers/static"
     if [[ -d "$wallpaper_dir" ]];then
         find "$wallpaper_dir" -type f \( -iname "*.jpg" -o -iname "*.png" -o -iname "*.jpeg" -o -iname "*.webp" \) | sort
     fi
 }
 
 wallpaper_list_video(){
-    local wallpaper_dir="$L_PATH/molnios-media/wallpapers/video"
+    local wallpaper_dir="$MOLNIOS_DIR/molnios-media/wallpapers/video"
     if [[ -d "$wallpaper_dir" ]];then
         find "$wallpaper_dir" -type f \( -iname "*.mp4" -o -iname "*.webm" -o -iname "*.gif" \) | sort
     fi
@@ -53,7 +54,7 @@ wallpaper_random_video(){
 }
 
 wallpaper_menu_static(){
-    local wallpaper_dir="$L_PATH/molnios-media/wallpapers/static"
+    local wallpaper_dir="$MOLNIOS_DIR/molnios-media/wallpapers/static"
     local -a paths labels
     mapfile -t paths < <(wallpaper_list_static)
     if [[ ${#paths[@]} -eq 0 ]];then
@@ -73,7 +74,7 @@ wallpaper_menu_static(){
 }
 
 wallpaper_menu_video(){
-    local wallpaper_dir="$L_PATH/molnios-media/wallpapers/video"
+    local wallpaper_dir="$MOLNIOS_DIR/molnios-media/wallpapers/video"
     local -a paths labels
     mapfile -t paths < <(wallpaper_list_video)
     if [[ ${#paths[@]} -eq 0 ]];then
@@ -103,9 +104,9 @@ _wallust_apply(){
         return 1
     fi
 
-    wallust -C $L_PATH/config/theming/wallust.toml run -I background "$wal_src"
+    wallust -C $MOLNIOS_DIR/config/theming/wallust.toml run -I background "$wal_src"
 
-    local bscript="$L_PATH/scripts/colors/borderline.sh"
+    local bscript="$MOLNIOS_DIR/scripts/colors/borderline.sh"
     if [[ -f "$bscript" ]];then
         sh "$bscript" "$borderline_src"
     else
@@ -114,7 +115,7 @@ _wallust_apply(){
 }
 
 wallust_colors_static(){
-    local wallpaper_dir="$L_PATH/molnios-media/wallpapers/static"
+    local wallpaper_dir="$MOLNIOS_DIR/molnios-media/wallpapers/static"
     local -a paths labels
     mapfile -t paths < <(wallpaper_list_static)
     if [[ ${#paths[@]} -eq 0 ]];then
@@ -134,7 +135,7 @@ wallust_colors_static(){
 }
 
 wallust_colors_video(){
-    local wallpaper_dir="$L_PATH/molnios-media/wallpapers/video"
+    local wallpaper_dir="$MOLNIOS_DIR/molnios-media/wallpapers/video"
     local -a paths labels
     mapfile -t paths < <(wallpaper_list_video)
     if [[ ${#paths[@]} -eq 0 ]];then
@@ -187,7 +188,7 @@ wallpaper_random_video_wallust(){
 }
 
 wallpaper_menu_static_wallust(){
-    local wallpaper_dir="$L_PATH/molnios-media/wallpapers/static"
+    local wallpaper_dir="$MOLNIOS_DIR/molnios-media/wallpapers/static"
     local -a paths labels
     mapfile -t paths < <(wallpaper_list_static)
     if [[ ${#paths[@]} -eq 0 ]];then
@@ -209,7 +210,7 @@ wallpaper_menu_static_wallust(){
 }
 
 wallpaper_menu_video_wallust(){
-    local wallpaper_dir="$L_PATH/molnios-media/wallpapers/video"
+    local wallpaper_dir="$MOLNIOS_DIR/molnios-media/wallpapers/video"
     local -a paths labels
     mapfile -t paths < <(wallpaper_list_video)
     if [[ ${#paths[@]} -eq 0 ]];then
@@ -256,7 +257,7 @@ _pywal_apply(){
 
     wal --recursive -i "$wal_src"
 
-    local bscript="$L_PATH/scripts/colors/borderline.sh"
+    local bscript="$MOLNIOS_DIR/scripts/colors/borderline.sh"
     if [[ -f "$bscript" ]];then
         sh "$bscript" "$borderline_src"
     else
@@ -294,7 +295,7 @@ wallpaper_random_video_pywal(){
 }
 
 wallpaper_menu_static_pywal(){
-    local wallpaper_dir="$L_PATH/molnios-media/wallpapers/static"
+    local wallpaper_dir="$MOLNIOS_DIR/molnios-media/wallpapers/static"
     local -a paths labels
     mapfile -t paths < <(wallpaper_list_static)
     if [[ ${#paths[@]} -eq 0 ]];then
@@ -315,7 +316,7 @@ wallpaper_menu_static_pywal(){
 }
 
 wallpaper_menu_video_pywal(){
-    local wallpaper_dir="$L_PATH/molnios-media/wallpapers/video"
+    local wallpaper_dir="$MOLNIOS_DIR/molnios-media/wallpapers/video"
     local -a paths labels
     mapfile -t paths < <(wallpaper_list_video)
     if [[ ${#paths[@]} -eq 0 ]];then
@@ -368,10 +369,10 @@ _matugen_apply(){
 
     matugen -t "${_scheme:-scheme-tonal-spot}" \
             -m "${_mode:-dark}" \
-            -c $L_PATH/config/theming/matugen.toml \
+            -c $MOLNIOS_DIR/config/theming/matugen.toml \
             image "$wal_src"
 
-    local bscript="$L_PATH/scripts/colors/borderline.sh"
+    local bscript="$MOLNIOS_DIR/scripts/colors/borderline.sh"
     if [[ -f "$bscript" ]];then
         sh "$bscript" "$borderline_src"
     else
@@ -380,7 +381,7 @@ _matugen_apply(){
 }
 
 matugen_colors_static(){
-    local wallpaper_dir="$L_PATH/molnios-media/wallpapers/static"
+    local wallpaper_dir="$MOLNIOS_DIR/molnios-media/wallpapers/static"
     local -a paths labels
     mapfile -t paths < <(wallpaper_list_static)
     if [[ ${#paths[@]} -eq 0 ]];then
@@ -400,7 +401,7 @@ matugen_colors_static(){
 }
 
 matugen_colors_video(){
-    local wallpaper_dir="$L_PATH/molnios-media/wallpapers/video"
+    local wallpaper_dir="$MOLNIOS_DIR/molnios-media/wallpapers/video"
     local -a paths labels
     mapfile -t paths < <(wallpaper_list_video)
     if [[ ${#paths[@]} -eq 0 ]];then
@@ -453,7 +454,7 @@ wallpaper_random_video_matugen(){
 }
 
 wallpaper_menu_static_matugen(){
-    local wallpaper_dir="$L_PATH/molnios-media/wallpapers/static"
+    local wallpaper_dir="$MOLNIOS_DIR/molnios-media/wallpapers/static"
     local -a paths labels
     mapfile -t paths < <(wallpaper_list_static)
     if [[ ${#paths[@]} -eq 0 ]];then
@@ -475,7 +476,7 @@ wallpaper_menu_static_matugen(){
 }
 
 wallpaper_menu_video_matugen(){
-    local wallpaper_dir="$L_PATH/molnios-media/wallpapers/video"
+    local wallpaper_dir="$MOLNIOS_DIR/molnios-media/wallpapers/video"
     local -a paths labels
     mapfile -t paths < <(wallpaper_list_video)
     if [[ ${#paths[@]} -eq 0 ]];then

@@ -14,7 +14,7 @@ Check if VPN exists and reset IP adress (change for your needs).
 #     sleep 4
 # fi
 
-SCRIPT=$L_PATH/scripts/whereami.sh
+SCRIPT=$MOLNIOS_DIR/scripts/whereami.sh
 SPACING=${1:-1}
 PAD=$(printf '%*s' "$SPACING" '')
 

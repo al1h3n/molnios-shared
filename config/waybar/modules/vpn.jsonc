@@ -3,7 +3,7 @@
         "interval": 999,
         "return-type": "json",
         "format": "{}",
-        "exec": "sh $L_PATH/config/waybar/scripts/vpn-setup.sh",
+        "exec": "sh $MOLNIOS_DIR/config/waybar/scripts/vpn-setup.sh",
         "on-click": "xdg-open https:whatismyipaddress.com"
     }
 }

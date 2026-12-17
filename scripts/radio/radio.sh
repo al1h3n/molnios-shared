@@ -10,9 +10,9 @@ VOLUME="${RADIO_VOLUME:--13}"
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 # yt-dlp has no "librewolf" backend, but librewolf's profile is Firefox's format,
-# so the firefox backend pointed at the profile directory works. Exported here
+# so firefox backend pointed at profile directory works. Exported here
 # rather than left to the session so radio works without a rebuild; a value
-# already in the environment wins.
+# already in environment wins.
 if [ -z "${YT_X_BROWSER:-}" ] && [ -f "$HOME/.librewolf/personal/cookies.sqlite" ];then
     export YT_X_BROWSER="firefox:$HOME/.librewolf/personal"
 fi
@@ -28,7 +28,7 @@ deps_ok(){
     return $missing
 }
 
-# An 11-char YouTube id, from a bare id or any of the URL shapes.
+# 11-char YouTube id, from bare id or any of URL shapes.
 extract_id(){
     local input="$1" id
     id=$(printf '%s' "$input" \
@@ -38,10 +38,10 @@ extract_id(){
     printf '%s' "$id"
 }
 
-# gum probes the terminal (DECRQM, kitty keyboard protocol) and exits without
-# draining the replies. They land in the tty buffer and the next TUI reads them
+# gum probes terminal (DECRQM, kitty keyboard protocol) and exits without
+# draining replies. They land in tty buffer and next TUI reads them
 # as keystrokes - which is the "?2026;2$y?2027;0$y?1u" that appeared in yt-x's
-# search box. Eat whatever is pending before handing the terminal over.
+# search box. Eat whatever is pending before handing terminal over.
 drain_tty(){
     [ -t 0 ] || return 0
     # read's job here is to consume, not to store.
@@ -49,9 +49,9 @@ drain_tty(){
 }
 play_url(){ cliamp --vol "$VOLUME" "$1"; }
 
-# Spotify streams are DRM'd, so nothing can play the track itself. The public
-# track page still carries the metadata, so take title + artist from the og:
-# tags and hand the query to yt-dlp's ytsearch.
+# Spotify streams are DRM'd, so nothing can play track itself. public
+# track page still carries metadata, so take title + artist from og:
+# tags and hand query to yt-dlp's ytsearch.
 #   og:title       "Are You With Me"
 #   og:description "Lost Frequencies · Less Is More · Song · 2016"
 spotify_to_query(){
@@ -67,7 +67,7 @@ spotify_to_query(){
     printf '%s %s' "$title" "$artist"
 }
 
-# Anything that is not a bare youtube id: returns a URL cliamp can open, or empty.
+# Anything that is not bare youtube id: returns URL cliamp can open, or empty.
 resolve_url(){
     local input="$1" id query url
     case "$input" in
@@ -75,7 +75,7 @@ resolve_url(){
             query=$(spotify_to_query "$input") || return 1
             [ -n "$query" ] || return 1
             info "Spotify: $query"
-            # Resolve here so a search miss is reported before opening cliamp.
+            # Resolve here so search miss is reported before opening cliamp.
             url=$(yt-dlp --simulate --print "%(webpage_url)s" "ytsearch1:$query" 2>/dev/null | head -n1)
             [ -n "$url" ] && printf '%s' "$url"
             ;;
@@ -90,13 +90,13 @@ resolve_url(){
     esac
 }
 
-# yt-x owns the picking. Its extension replaces the mpv player hook with
+# yt-x owns picking. Its extension replaces mpv player hook with
 # cliamp; keeping the player attached lets cliamp own the terminal and audio.
 #
 # "$@", never a word-split string: yt-x validates that every value-taking flag has
 # a non-empty next argument, so `--search lofi hip hop` made it read "lofi" as the
 # term and then choke on "hip" as an unknown flag - which is why searching dumped
-# the usage text instead of results. An empty term hit the same check.
+# usage text instead of results. empty term hit same check.
 pick(){
     [ $# -gt 0 ] || return 1
     drain_tty

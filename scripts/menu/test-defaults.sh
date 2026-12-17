@@ -5,7 +5,7 @@ root=$(dirname "$(dirname "$(dirname "$(readlink -f "$0")")")")
 source "$root/scripts/menu/molnios-menu.sh"
 source "$root/scripts/menu/custom/modules/niri.sh"
 source "$root/scripts/menu/custom/modules/hyprland.sh"
-L_PATH=$root
+MOLNIOS_DIR=$root
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp" "$STATE_DIR"' EXIT
@@ -26,7 +26,7 @@ show_input() { :; }
 show_input() { return 1; }
 if show_setting_input "Gaps" "Pixels" 30 8 >/dev/null; then exit 1; fi
 
-# Simulate gum inside a launched terminal: blank submission and Cancel differ.
+# Simulate gum inside launched terminal: blank submission and Cancel differ.
 _menu_term_cmd() { printf 'env\n'; }
 gum() { :; }
 export -f gum

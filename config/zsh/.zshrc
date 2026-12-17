@@ -105,8 +105,8 @@ alias q="fish"
 alias re="reboot"
 alias sl="sleep"
 alias ln="ln -sfn"
-alias ki="kitty -c $conf/kitty.conf"
-alias kitty="kitty -c $conf/kitty.conf"
+alias ki="kitty -c $conf/kitty/kitty.conf"
+alias kitty="kitty -c $conf/kitty/kitty.conf"
 alias wez="wezterm --config-file $conf/wezterm/wezterm.lua"
 alias ze="zellij -c $conf/zellij/config.kdl"
 alias mostwanted="fc -ln 1 | awk '{print \$1}' | sort | uniq -c | sort -nr | head -n 15"
@@ -135,7 +135,7 @@ if exists nix;then
   alias ni="nix-shell -p"
   alias nic="doas nix-collect-garbage -d"
 
-  # Per-language dev shells from ~/.config/shells (molnixos: home/dots/shells.nix).
+  # Per-language dev shells from ~/.config/shells (molnixos: modules/home/apps/shells.nix).
   #   ns        - list templates
   #   ns rust   - enter that shell
   #   nsc rust  - drop it in as ./shell.nix, nix_hook then auto-enters on cd
@@ -174,8 +174,9 @@ alias vr="warp-cli registration delete"
 alias vt="warp-cli registration new"
 
 alias sw="sweeper"
-alias ml="sh $bin/molnios.sh"
-alias gi="sh $bin/gooker.sh"
+alias ml="molnios" # on PATH from molnixos (Home Manager)
+alias gi="sh $scripts/gooker.sh"
+alias ny="curl https://raw.githubusercontent.com/al1h3n/bashshittycode/refs/heads/main/newyear.sh | sh"
 
 alias h3d="python $conf/hyprland/hypr3d-scenes.py"
 
@@ -238,8 +239,8 @@ if [ "$(uname)" != "Darwin" ];then
     [[ -f ~/.cache/wallust/colors.sh ]] && source ~/.cache/wallust/colors.sh
   }
 
-  alias pa="sh $bin/path.sh"
-  alias u="sh $bin/molnios.sh -u"
+  alias pa="sh $scripts/debug/path.sh"
+  alias u="topgrade"
   alias rec="sh $scripts/record.sh"
   alias mu="sh $scripts/shazam.sh 1"
   alias shazam="sh $scripts/shazam.sh 1"
@@ -247,8 +248,8 @@ if [ "$(uname)" != "Darwin" ];then
   # Mechabar - not my scripts.
   mecha=$scripts/mechabar
   alias p="sh $mecha/power-menu.sh"
-  alias n="sh $mecha/network.sh "
-  alias b="sh $mecha/bluetooth.sh"
+  alias n="sh $mecha/network.sh menu"
+  alias b="sh $mecha/bluetooth.sh menu"
   alias bu="sh $mecha/backlight.sh up 5"
   alias bd="sh $mecha/backlight.sh down 5"
   alias vu="sh $mecha/volume.sh output raise 5"
@@ -265,10 +266,10 @@ fi
 
 alias y="yazi"
 alias yt="yt-x -p mpv --preview"
-alias fa="sh $scripts/fetch.sh -m $L_PATH/molnios-media/wallpapers/fastfetch/invincible_variants.mp4"
+alias fa="sh $scripts/fetch.sh -m $MOLNIOS_DIR/molnios-media/wallpapers/fastfetch/invincible_variants.mp4"
 alias fas="sh $scripts/fetch.sh -f"
 alias fast="sh $scripts/fetch.sh -m "
-alias nixfetch="sh $scripts/fetch.sh -f -m $L_PATH/images/nixglass.png -w 30 -p left"
+alias nixfetch="sh $scripts/fetch.sh -f -m $MOLNIOS_DIR/images/nixglass.png -w 30 -p left"
 alias ca="cava -p $conf/cava.ini"
 alias cat="bat -p"
 
@@ -284,6 +285,7 @@ alias lt="eza --icons always -TL 2"
 # alias find="fd -u"
 # alias grep="rg -up"
 
+alias glob="globe -in"
 alias sakura="cbonsai -k 201,94,213,130 -lt .1"
 alias sakurastatic="cbonsai -k 201,94,213,130 -t .1"
 alias pokemon="pokemon-colorscripts -r"
@@ -443,7 +445,7 @@ python_hook(){
 }
 
 nix_hook(){
-  [[ -n $IN_NIX_SHELL || -n $NIX_DELEOP ]] && return
+  [[ -n $IN_NIX_SHELL || -n $NIX_DEVELOP ]] && return
   [[ -f ".no-auto-nix" ]] && return
   if [[ -f "flake.nix" ]];then
     if grep -q "devShells\|devShell" flake.nix 2>/dev/null;then

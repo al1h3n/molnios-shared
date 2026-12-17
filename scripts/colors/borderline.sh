@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Borderline - Used to get 2 main colors of theme for Hyprland/Niri dynamically.
-# Part of the MolniOS project.
+# Part of MolniOS project.
 # ==============================================================================
 
 # Clear previous cached wallpapers.
@@ -16,11 +16,11 @@ export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 
 # Functions.
 notify(){
-    notify-send -h int:transient:1 $@
+    notify-send -h int:transient:1 "$@"
 }
 
 nerr(){
-    notify-send -u critical $@
+    notify-send -u critical "$@"
 }
 
 # Arguments handling.
@@ -30,7 +30,7 @@ while getopts "r:c" opt;do
       reload
       ;;
     c)
-      change $@
+      change "$@"
       ;;
     \?)
       echo "Invalid option: -$OPTARG">&2
@@ -56,7 +56,7 @@ if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ] && command -v hyprctl &>/dev/null; then
 fi
 
 # Niri socket lives at $XDG_RUNTIME_DIR/niri/socket.
-# niri msg will exit non-zero if the socket is absent.
+# niri msg will exit non-zero if socket is absent.
 if command -v niri &>/dev/null && niri msg version &>/dev/null 2>&1; then
     NIRI_RUNNING=true
 fi
@@ -66,7 +66,7 @@ if ! $HYPRLAND_RUNNING && ! $NIRI_RUNNING; then
     exit 1
 fi
 
-# 2. Get the current wallpaper path.
+# 2. Get current wallpaper path.
 WAYPAPER_CONFIG=~/.config/waypaper/config.ini
 NOCTALIA_STATE=~/.local/state/noctalia/settings.toml
 
@@ -86,7 +86,7 @@ if [ -z "$WALLPAPER" ];then
     exit 1
 fi
 
-# Expand a leading ~ that either config may have stored literally.
+# Expand leading ~ that either config may have stored literally.
 case "$WALLPAPER" in "~"/*) WALLPAPER="$HOME${WALLPAPER#\~}";; esac
 
 if [ ! -f "$WALLPAPER" ];then
@@ -95,8 +95,8 @@ if [ ! -f "$WALLPAPER" ];then
 fi
 
 # 3. Extract colors.
-# If it's a video (mpvpaper), extract the first frame.
-# If it's an image, use it directly.
+# If it's video (mpvpaper), extract first frame.
+# If it's image, use it directly.
 IS_VIDEO=$(file --mime-type -b "$WALLPAPER" | grep video)
 
 if [ -n "$IS_VIDEO" ];then
@@ -137,9 +137,9 @@ if $HYPRLAND_RUNNING;then
 fi
 
 # 5.2. Niri.
-# Strategy: sed-replace the active-color / inactive-color lines inside the
-# focus-ring block in the niri config, then reload the config.
-# Expects lines of the form (with any leading whitespace):
+# Strategy: sed-replace active-color / inactive-color lines inside
+# focus-ring block in niri config, then reload config.
+# Expects lines of form (with any leading whitespace):
 #   active-color   "#RRGGBB"
 #   inactive-color "#RRGGBB"
 # Lines must exist in the config already; borderline will not insert them.
@@ -208,7 +208,7 @@ fi
 # Apply to all found Kitty instances
 for socket in "${sockets[@]}"; do
     if [ -S "$socket" ]; then
-        # Point set-colors to the temp file. No leading @: these are real
+        # Point set-colors to temp file. No leading @: these are real
         # filesystem sockets (see kitty.conf's listen_on), not abstract ones.
         kitty @ --to "unix:$socket" set-colors -a "$KITTY_TEMP" &>/dev/null
     fi

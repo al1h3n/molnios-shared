@@ -1,5 +1,6 @@
+#!/usr/bin/env bash
 # MolniOS Main Menu Preset
-# This file defines the main menu structure and all submenus.
+# This file defines main menu structure and all submenus.
 
 case "$0" in
   */*) SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd) ;;
@@ -19,7 +20,7 @@ add_icon_spacing(){
     local text="$1"
     local spacing_count="${ICON_SPACING:-$ICON_SPACING_FALLBACK}"
 
-    # Check if text starts with an emoji/icon (Unicode character)
+    # Check if text starts with emoji/icon (Unicode character)
     if [[ "$text" =~ ^[^[:ascii:]] ]];then
         # Extract icon and rest of text
         local icon="${text:0:2}"  # Most emojis are 2 bytes in UTF-8
@@ -66,11 +67,11 @@ notify_error(){
 # Priority order: WezTerm → Kitty → Ghostty → Alacritty → xterm (fallback)
 _TERM_PRIORITY=(wezterm kitty ghostty alacritty xterm)
 
-# Return the launch prefix for a given terminal name, or empty if not installed.
+# Return launch prefix for given terminal name, or empty if not installed.
 _term_launch_prefix(){
     local term="$1"
     case "$term" in
-        wezterm)   exists wezterm   && echo "wezterm --config-file $L_PATH/config/wezterm/wezterm.lua start --class floating --" ;;
+        wezterm)   exists wezterm   && echo "wezterm --config-file $MOLNIOS_DIR/config/wezterm/wezterm.lua start --class floating --" ;;
         kitty)     exists kitty     && echo "kitty --class floating -e" ;;
         ghostty)   exists ghostty   && echo "ghostty -e" ;;
         alacritty) exists alacritty && echo "alacritty -e" ;;
@@ -78,7 +79,7 @@ _term_launch_prefix(){
     esac
 }
 
-# Returns the launch prefix for the highest-priority available terminal.
+# Returns launch prefix for highest-priority available terminal.
 _term_auto(){
     for t in "${_TERM_PRIORITY[@]}";do
         local prefix
@@ -91,7 +92,7 @@ _term_auto(){
     return 1
 }
 
-# Build the list of installed terminals for the menu.
+# Build list of installed terminals for menu.
 _term_installed_list(){
     local list=()
     for t in "${_TERM_PRIORITY[@]}";do
@@ -102,7 +103,7 @@ _term_installed_list(){
 
 # Interactive terminal picker.
 # Presents only installed terminals; if only one is available it is chosen
-# immediately without showing a menu. Prints the launch prefix on stdout.
+# immediately without showing menu. Prints launch prefix on stdout.
 _term_pick(){
     local -a installed
     mapfile -t installed < <(_term_installed_list | tr ' ' '\n')
@@ -146,7 +147,7 @@ open_terminal(){
 # POWER OPTIONS ACTIONS
 power_lock(){
     notify "Locking session..."
-    hyprlock -q -c "$L_PATH/config/hypr/hyprlock.conf"
+    hyprlock -q -c "$MOLNIOS_DIR/config/hypr/hyprlock.conf"
 }
 
 power_shutdown(){
@@ -186,7 +187,7 @@ power_brightness(){
         return 1
     fi
 
-    if sh "$L_PATH/scripts/brightness.sh" "$input";then
+    if sh "$MOLNIOS_DIR/scripts/brightness.sh" "$input";then
         notify "Brightness: $input"
     else
         notify_error "Brightness adjustment failed"
@@ -224,7 +225,7 @@ connection_bluetooth(){
 
 # THEMES & COLORS ACTIONS
 theme_list_themes(){
-    local theme_dir="$L_PATH/molnios-themes"
+    local theme_dir="$MOLNIOS_DIR/molnios-themes"
     if [[ -d "$theme_dir" ]];then
         find "$theme_dir" -maxdepth 1 -type d -not -path "$theme_dir" -printf "%f\n" | sort
     else
@@ -295,25 +296,19 @@ open_active_compositor_menu() {
 }
 
 compositor_reload(){
-    sh "$L_PATH/scripts/reloadus.sh"
+    sh "$MOLNIOS_DIR/scripts/reloadus.sh"
 }
 
 gamemode(){
-    sh $L_PATH/scripts/gamemode.sh
+    sh $MOLNIOS_DIR/scripts/gamemode.sh
 }
 
 # SOFTWARE UPDATE ACTION
+# v2: `molnios` is on PATH (Home Manager) and runs as the user, asking for
+# sudo only where it must. Sweeper is systemd unit (NixOS, system-manager).
 software_update(){
-    local installer=/usr/local/bin/molnios.sh
-    local sweeper=/usr/local/bin/sweeper/sweeper.sh
-    local su=""
-
-    exists doas && su=doas
-    [[ -z "$su" ]] && exists sudo && su=sudo
-    [[ -z "$su" ]] && { notify_error "Neither doas nor sudo found"; return 1; }
-
-    [[ -x "$installer" || -f "$installer" ]] || {
-        notify_error "Installer not symlinked:\n$installer\nRun molnios.sh once to create it."
+    exists molnios || {
+        notify_error "molnios not found.\nRun molnios-install/molnios.sh once."
         return 1
     }
 
@@ -323,8 +318,11 @@ software_update(){
     notify "Starting system update..."
     $term_cmd bash -c "
         echo 'Starting system update...'
-        $su sh '$installer' -f -dp -nb
-        [ -f '$sweeper' ] && $su sh '$sweeper'
+        molnios --update
+        if systemctl cat sweeper.service >/dev/null 2>&1;then
+            echo 'Cleaning up (sweeper)...'
+            sudo systemctl start sweeper.service
+        fi
         echo
         if command -v gum >/dev/null 2>&1;then
             gum confirm 'Update finished. Close this window?' && exit 0

@@ -32,7 +32,7 @@ if [[ $COLORTERM =~ ^(truecolor|24bit)$ ]]; then
     BG=$'\033[48;2;40;40;40m'
 fi
 
-# Additional variables used by the repo() function
+# Additional variables used by repo() function
 _BLD=$'\033[1m'
 _RST=$RESET
 _YLW=$YELLOW
@@ -441,7 +441,7 @@ manage_repo() {
         last_commit=$(git log -1 --format="%cd" --date=relative 2>/dev/null || echo "None")
 
         local upstream
-        upstream=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null)
+        upstream=$(git rev-parse --abbrev-ref --symbolic-full-name "@{u}" 2>/dev/null)
 
         local repo_status=""
 
@@ -457,7 +457,7 @@ manage_repo() {
             fi
         else
             local counts
-            counts=$(git rev-list --left-right --count HEAD...@{u} 2>/dev/null)
+            counts=$(git rev-list --left-right --count "HEAD...@{u}" 2>/dev/null)
             local ahead=$(echo "$counts" | awk '{print $1}')
             local behind=$(echo "$counts" | awk '{print $2}')
 

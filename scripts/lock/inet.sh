@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # MM    MM              dd           bb                         lll  1  hh      333333
 # MMM  MMM   aa aa      dd   eee     bb      yy   yy      aa aa lll 111 hh         3333 nn nnn
 # MM MM MM  aa aaa  dddddd ee   e    bbbbbb  yy   yy     aa aaa lll  11 hhhhhh    3333  nnn  nn
@@ -6,7 +7,7 @@
 #                                             yyyyy
 # Support - al1h3n(tg,ds) | Donate me - ko-fi.com/al1h3n
 # Internet widget v1 - first release.
-# Part of the MolniOS project.
+# Part of MolniOS project.
 # ==============================================================================
 
 WIFI_STATUS=$(nmcli -t -f ACTIVE,SSID dev wifi | grep '^yes' | cut -d: -f2)

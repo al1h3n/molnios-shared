@@ -2,14 +2,14 @@
 
 set -a
 
-l_path=$L_PATH
-conf=$L_PATH/config
-scripts=$L_PATH/scripts
+l_path=$MOLNIOS_DIR
+conf=$MOLNIOS_DIR/config
+scripts=$MOLNIOS_DIR/scripts
 
 shell=sh
 terminal="wezterm start --" # For Noctalia v5 color generation.
 terminal_wezterm_forced="wezterm --config-file $conf/wezterm/wezterm.lua start --"
-terminal_kitty="kitty -c $conf/kitty/kitty.conf"
+terminal_kitty="kitty -1 -c $conf/kitty/kitty.conf"
 multiterminal="$terminal zellij -c $conf/zellij/config.kdl"
 
 # Rofi.

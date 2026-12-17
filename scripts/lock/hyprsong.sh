@@ -1,7 +1,8 @@
+#!/usr/bin/env bash
 # Based on hyprlock-music.sh project.
 # Dependencies: playerctl (required), curl (for remote art), ImageMagick (for cropping)
 
-# Hyprmusic v1 - first release which is actually a fork.
+# Hyprmusic v1 - first release which is fork.
 # ============================================================================
 
 set -Eeuo pipefail
@@ -32,7 +33,7 @@ COLOR_REMAINING="ffffff30"
 # Check if command exists
 have() { command -v "$1" >/dev/null 2>&1; }
 
-# Select the best available player
+# Select best available player
 select_player() {
   if have playerctl && playerctl -p "$PREFERRED_PLAYERS" status >/dev/null 2>&1; then
     echo "$PREFERRED_PLAYERS"
@@ -198,7 +199,7 @@ generate_progress_bar() {
     printf '<span foreground="#%s">%s</span><span foreground="#ffffff99">%s</span>' \
       "$COLOR_PLAYED" "$bar_played" "$BAR_HANDLE"
   elif [[ $progress -eq 0 ]]; then
-    # Track just started - handle at beginning
+    # Track started - handle at beginning
     printf '<span foreground="#ffffff99">%s</span><span foreground="#%s">%s</span>' \
       "$BAR_HANDLE" "$COLOR_REMAINING" "${bar_remaining}"
   else

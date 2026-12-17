@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 ETH=$(nmcli -t -f TYPE,STATE device | grep "^ethernet:connected" | head -1)
 WIFI=$(nmcli -t -f TYPE,STATE device | grep "^wifi:connected" | head -1)
 if [ -n "$ETH" ]; then

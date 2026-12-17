@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # molnios-colorgen.sh - Universal color system for MolniOS
-# Part of the MolniOS project.
+# Part of MolniOS project.
 # ==============================================================================
 # Unified color generation with configurable backend priority.
 # Supports: pywal16, wallust, matugen with automatic fallback.
-# Generates templates for all applications from a single color source.
+# Generates templates for all applications from single color source.
 #
 # USAGE
 #   molnios-colorgen.sh [FLAGS] <wallpaper> [video]
@@ -22,7 +22,7 @@
 #   molnios-colorgen.sh -nt -nr /path/to/image.png
 #
 # CONFIG
-#   $L_PATH/config/theming/molnios-colors.conf
+#   $MOLNIOS_DIR/config/theming/molnios-colors.conf
 #     BACKEND_PRIORITY=pywal16,wallust,matugen
 #     GENERATE_TEMPLATES=yes
 #     RELOAD_APPS=yes
@@ -34,8 +34,8 @@ set -euo pipefail
 # ── Resolve paths ─────────────────────────────────────────────────────────────
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-L_PATH="$(dirname "$(dirname "$SCRIPT_DIR")")"
-export L_PATH
+MOLNIOS_DIR="$(dirname "$(dirname "$SCRIPT_DIR")")"
+export MOLNIOS_DIR
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}"
 STATE_DIR="$CACHE_DIR/molnios"
 COLORS_CACHE="$STATE_DIR/colors"
@@ -128,7 +128,7 @@ GENERATE_TEMPLATES=true
 RELOAD_APPS=true
 RUN_BORDERLINE=true
 
-CONF_FILE=$L_PATH/config/theming/molnios-colors.conf
+CONF_FILE=$MOLNIOS_DIR/config/theming/molnios-colors.conf
 if [[ -f "$CONF_FILE" ]];then
     _read(){ grep -E "^[[:space:]]*${1}[[:space:]]*=" "$CONF_FILE" \
              | tail -n1 | cut -d= -f2- \
@@ -253,7 +253,7 @@ run_wallust(){
     fi
 
     _notify "Generating colors with wallust..."
-    wallust run "$wal_src" -q $L_PATH/config/theming/wallust.toml
+    wallust run "$wal_src" -q $MOLNIOS_DIR/config/theming/wallust.toml
     local ret=$?
     [[ -n "$tmp_frame" ]] && rm -f "$tmp_frame"
 
@@ -277,7 +277,7 @@ run_matugen(){
     fi
 
     _notify "Generating colors with matugen..."
-    matugen image "$wal_src" -q -c $L_PATH/config/theming/matugen.toml
+    matugen image "$wal_src" -q -c $MOLNIOS_DIR/config/theming/matugen.toml
     local ret=$?
     [[ -n "$tmp_frame" ]] && rm -f "$tmp_frame"
 
@@ -293,7 +293,7 @@ run_matugen(){
 # ── Template generation ───────────────────────────────────────────────────────
 
 generate_templates(){
-    local template_script="$L_PATH/scripts/colors/molnios-templates.sh"
+    local template_script="$MOLNIOS_DIR/scripts/colors/molnios-templates.sh"
     if [[ -f "$template_script" ]];then
         _notify "Generating application templates..."
         bash "$template_script" || _notify_err "Template generation failed"
@@ -335,7 +335,7 @@ reload_applications(){
 # ── Borderline runner ─────────────────────────────────────────────────────────
 
 run_borderline(){
-    local bscript="$L_PATH/scripts/colors/borderline.sh"
+    local bscript="$MOLNIOS_DIR/scripts/colors/borderline.sh"
     [[ -f "$bscript" ]] || {
         _notify_err "borderline.sh not found at: $bscript"
         return 1

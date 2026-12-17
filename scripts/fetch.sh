@@ -10,7 +10,7 @@
 #   -p        Position of media file (top/left/right/bottom)
 #   No flags  Autodetect best available tool
 
-CONFIG="$L_PATH/config"
+CONFIG="$MOLNIOS_DIR/config"
 ASCII="$CONFIG/fastfetch-ascii"
 FASTFETCH_CONF="$CONFIG/fastfetch.jsonc"
 

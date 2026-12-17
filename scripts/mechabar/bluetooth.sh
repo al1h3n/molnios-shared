@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Connect to a Bluetooth device
+# Connect to Bluetooth device
 #
 # Dependencies:
 #   - bluez-utils (bluetoothctl)
@@ -8,7 +8,7 @@
 #   - libnotify (notify-send)
 #
 # Author:  Jesse Mirabel <sejjymvm@gmail.com>
-# Date:    August 19, 2025
+# Date: August 19, 2025
 # License: MIT
 
 print_help() {

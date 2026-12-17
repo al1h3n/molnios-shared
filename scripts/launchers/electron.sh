@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # MM    MM              dd           bb                         lll  1  hh      333333
 # MMM  MMM   aa aa      dd   eee     bb      yy   yy      aa aa lll 111 hh         3333 nn nnn
 # MM MM MM  aa aaa  dddddd ee   e    bbbbbb  yy   yy     aa aaa lll  11 hhhhhh    3333  nnn  nn
@@ -6,7 +7,7 @@
 #                                             yyyyy
 # Support - al1h3n(tg,ds) | Donate me - ko-fi.com/al1h3n
 # electon.sh - Unified Electron launcher for Hyprland.
-# Part of the MolniOS project.
+# Part of MolniOS project.
 # ==============================================================================
 
 # Change priorities for your needs.
@@ -15,7 +16,7 @@ ELECTRON_FLAGS=(--enable-features=UseOzonePlatform --ozone-platform=wayland)
 APP="$1"
 shift
 
-# Try to exec a binary with given args. Returns 1 if not found, never returns on success.
+# Try to exec binary with given args. Returns 1 if not found, never returns on success.
 try_exec() {
     local bin="$1"; shift
     if command -v "$bin" >/dev/null 2>&1; then

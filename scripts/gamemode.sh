@@ -49,7 +49,7 @@ hypr_disable() {
 }
 
 niri_enable() {
-    ln -sf $L_PATH/config/niri/modules/gamemode/on.kdl ~/.config/niri/modules/gamemode.kdl
+    ln -sf $MOLNIOS_DIR/config/niri/modules/gamemode/on.kdl ~/.config/niri/modules/gamemode.kdl
 
     niri msg --json outputs |
         jq -r '.[].name' |
@@ -61,7 +61,7 @@ niri_enable() {
 }
 
 niri_disable() {
-    ln -sf $L_PATH/config/niri/modules/gamemode/off.kdl ~/.config/niri/modules/gamemode.kdl
+    ln -sf $MOLNIOS_DIR/config/niri/modules/gamemode/off.kdl ~/.config/niri/modules/gamemode.kdl
     notify "Disabled (Niri)"
 }
 

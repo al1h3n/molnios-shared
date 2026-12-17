@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # ==========================================================
 # path.sh - Universal path resolver for Molniux/MolnixOS. Deprecated.
 # Usage: path.sh <key>
@@ -6,8 +7,8 @@
 # Will be deprecated in future.
 
 # Detect OS
-BASE=$SHARED_PATH
-MEDIA=$SHARED_MEDIA_PATH
+BASE=$MOLNIOS_CONFIG
+MEDIA=$MOLNIOS_WALLPAPERS
 
 case "$1" in
     base)       echo "$BASE" ;;

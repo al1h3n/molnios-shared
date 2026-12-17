@@ -1,9 +1,9 @@
 -- hyprconfig (lua edition) - made for MolniOS.
 -- Most of the comments are cut, find them in monolithic edition.
 
--- 1. Resolve your $L_PATH and $conf variables dynamically
+-- 1. Resolve your $MOLNIOS_DIR and $conf variables dynamically
 local home = os.getenv("HOME")
-local l_path = os.getenv("L_PATH") or (home .. "/.local/share/molnios")
+local l_path = os.getenv("MOLNIOS_DIR") or (home .. "/.local/share/molnios")
 local conf = l_path .. "/config/"
 
 -- 2. Tell Lua to look for modules in $conf/hyprland/modules

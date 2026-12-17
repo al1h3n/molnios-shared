@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # MolniOS Menu System
-# A recursive menu framework supporting rofi, yad, and GUI backends.
+# Recursive menu framework supporting rofi, yad, and GUI backends.
 # Version: 1.0.0
 
 set -euo pipefail
@@ -12,7 +12,7 @@ MENU_STACK=()
 DEBUG_MODE=0
 BACKEND="auto"
 INPUT_BACKEND="auto"
-L_PATH="${L_PATH:-$HOME/.local/share/molnios}"
+MOLNIOS_DIR="${MOLNIOS_DIR:-$HOME/.local/share/molnios}"
 ROFI_CONFIG=""
 
 # Temporary state directory (cleared on reboot)
@@ -45,8 +45,8 @@ detect_backend() {
     elif command -v yad &>/dev/null;then
         echo "yad"
     elif [[ -t 0 && -t 1 ]] && { command -v gum &>/dev/null || command -v fzf &>/dev/null;};then
-        # Only auto-pick the terminal UI when we actually have a tty to draw
-        # into (e.g. run by hand from a shell). A keybind-triggered launch
+        # Only auto-pick terminal UI when we have tty to draw
+        # into (e.g. run by hand from shell). keybind-triggered launch
         # with no controlling terminal still falls through to "none" below
         # instead of hanging waiting for input nobody can see.
         echo "tui"
@@ -55,7 +55,7 @@ detect_backend() {
     fi
 }
 
-# Value entry can use a different UI from menu selection. In particular, a
+# Value entry can use different UI from menu selection. In particular,
 # keybind-launched menu has no controlling terminal, so `terminal` opens one.
 detect_input_backend() {
     if [[ "$INPUT_BACKEND" != "auto" ]];then
@@ -103,8 +103,8 @@ shell_show_input() {
     [[ -n "$term_cmd" ]] || return 1
     out="$STATE_DIR/input_result.txt"
     rm -f "$out" "$out.ok"
-    # The terminal launcher can exit successfully even when gum was cancelled.
-    # A completion marker keeps Cancel distinct from a submitted empty value.
+    # Terminal launcher can exit successfully even when gum was cancelled.
+    # Completion marker keeps Cancel distinct from submitted empty value.
     $term_cmd bash -c '
         gum input --header="$1"$'"'\n'"'"$2" --value="$3" --prompt="❯ " --width=70 > "$4" && touch "$4.ok"
     ' bash "$title" "$prompt" "$default" "$out" || return 1
@@ -139,10 +139,10 @@ rofi_show_menu() {
         else
             debug "WARNING: Custom rofi config not found: $ROFI_CONFIG"
         fi
-    elif [[ -f $L_PATH/config/rofi-menu.rasi ]];then
+    elif [[ -f $MOLNIOS_DIR/config/rofi-menu.rasi ]];then
         # Use default menu config
-        rofi_config="-config $L_PATH/config/rofi-menu.rasi"
-        debug "Using default rofi config: $L_PATH/config/rofi-menu.rasi"
+        rofi_config="-config $MOLNIOS_DIR/config/rofi-menu.rasi"
+        debug "Using default rofi config: $MOLNIOS_DIR/config/rofi-menu.rasi"
     else
         rofi_config="-config ~/.config/rofi/config.rasi"
         debug "Using default rofi config: ~/.config/rofi/config.rasi"
@@ -167,18 +167,45 @@ rofi_show_input() {
 
     command -v rofi &>/dev/null || { shell_show_input "$title" "$prompt" "$default"; return; }
 
-    # Keep value prompts on the same known-good theme as menus. The old path
-    # skipped this fallback and inherited the user's unrelated Rofi theme.
+    # Keep value prompts on same known-good theme as menus. old path
+    # skipped this fallback and inherited user's unrelated Rofi theme.
     local -a rofi_args=(-dmenu -p "$prompt" -mesg "$title" -filter "$default")
     if [[ -n "$ROFI_CONFIG" && -f "$ROFI_CONFIG" ]];then
         rofi_args+=(-config "$ROFI_CONFIG")
-    elif [[ -f "$L_PATH/config/rofi-menu.rasi" ]];then
-        rofi_args+=(-config "$L_PATH/config/rofi-menu.rasi")
+    elif [[ -f "$MOLNIOS_DIR/config/rofi-menu.rasi" ]];then
+        rofi_args+=(-config "$MOLNIOS_DIR/config/rofi-menu.rasi")
     elif [[ -f "$HOME/.config/rofi/config.rasi" ]];then
         rofi_args+=(-config "$HOME/.config/rofi/config.rasi")
     fi
 
     _rofi_command "${rofi_args[@]}" < /dev/null 2>/dev/null
+}
+
+# 5. walker / yofi backends: dmenu-style launchers (options on stdin, choice
+# on stdout). Neither has separate message line, so title and prompt share
+# placeholder/prompt, on one line.
+_one_line() { local s="$1: $2"; printf '%s' "${s//$'\n'/ · }"; }
+
+walker_show_menu() {
+    local title="$1" prompt="$2"
+    shift 2
+    # --index prints chosen row number, like rofi's -format i.
+    printf '%s\n' "$@" | walker --dmenu --index --placeholder "$(_one_line "$title" "$prompt")" 2>/dev/null || echo ""
+}
+
+walker_show_input() {
+    walker --dmenu --inputonly --placeholder "$(_one_line "$1" "$2")" < /dev/null 2>/dev/null
+}
+
+# yofi prints chosen text, not its index: map it back to row number.
+yofi_show_menu() {
+    local title="$1" prompt="$2" choice i
+    shift 2
+    choice=$(printf '%s\n' "$@" | yofi --prompt "$(_one_line "$title" "$prompt")" dialog 2>/dev/null) || { echo ""; return; }
+    for ((i = 1; i <= $#; i++)); do
+        [[ "${!i}" == "$choice" ]] && { echo $((i - 1)); return; }
+    done
+    echo ""
 }
 
 # 6. YAD backend.
@@ -239,10 +266,10 @@ yad_show_input() {
         --button="OK:0" 2>/dev/null
 }
 
-# 7. TUI backend (gum / fzf) — renders inline in the invoking terminal,
+# 7. TUI backend (gum / fzf) — renders inline in invoking terminal,
 # unlike rofi/yad which pop up their own window. Picked with --backend tui
 # or -t/--tui, and auto-selected when neither rofi nor yad is installed but
-# we're actually attached to a tty (see detect_backend above).
+# we're attached to tty (see detect_backend above).
 tui_detect_tool() {
     if command -v gum &>/dev/null;then
         echo "gum"
@@ -253,7 +280,7 @@ tui_detect_tool() {
     fi
 }
 
-# Gruvbox Dark accents for the gum/fzf widgets.
+# Gruvbox Dark accents for gum/fzf widgets.
 TUI_YELLOW="#fabd2f"
 TUI_ORANGE="#fe8019"
 TUI_GREEN="#b8bb26"
@@ -274,8 +301,8 @@ tui_show_menu() {
 
     case "$tool" in
         gum)
-            # --label-delimiter shows the label but returns the value after
-            # the delimiter, so we pair each label with its real index —
+            # --label-delimiter shows label but returns value after
+            # delimiter, so we pair each label with its real index —
             # gum's equivalent of yad's --hide-column trick above.
             local -a labeled=()
             local i
@@ -286,9 +313,9 @@ tui_show_menu() {
             # gum's Bubble Tea UI renders to stderr by design (confirmed in
             # gum's own source: choose/command.go and input/command.go both
             # pass tea.WithOutput(os.Stderr)), specifically so stdout stays
-            # clean for the captured result below. Redirecting stderr away
-            # would silently discard the entire picker — it'd still be
-            # running, just invisible, waiting on keys nobody can see to
+            # clean for captured result below. Redirecting stderr away
+            # would silently discard entire picker — it'd still be
+            # running, invisible, waiting on keys nobody can see to
             # press. So we only rely on the exit code here, not on 2>/dev/null.
             printf '%s\n' "${labeled[@]}" | gum choose \
                 --label-delimiter=$'\t' \
@@ -301,8 +328,8 @@ tui_show_menu() {
                 || echo ""
             ;;
         fzf)
-            # Same idea via a hidden tab-delimited field: --with-nth shows
-            # only the label, but fzf still returns the whole original line.
+            # Same idea via hidden tab-delimited field: --with-nth shows
+            # only label, but fzf still returns whole original line.
             local -a indexed=()
             local i
             for i in "${!options[@]}";do
@@ -335,7 +362,7 @@ tui_show_input() {
     debug "tui_show_input: title=$title, prompt=$prompt, default=$default"
 
     if command -v gum &>/dev/null;then
-        # See the note in tui_show_menu()'s gum branch above: gum's UI
+        # See note in tui_show_menu()'s gum branch above: gum's UI
         # renders to stderr on purpose, so it must not be redirected away.
         gum input \
             --header="${title}"$'\n'"${prompt}" \
@@ -347,11 +374,11 @@ tui_show_input() {
             --cursor.foreground="$TUI_GREEN" \
             || return 1
     else
-        # No gum: fall back to a plain readline prompt, since fzf has no
+        # No gum: fall back to plain readline prompt, since fzf has no
         # input-box widget of its own. Needs nothing but bash itself, so
-        # this is also what runs if fzf is the only tool installed.
-        # The decorative lines below are written to fd 2 (not fd 1), since
-        # this function's stdout is captured by the caller as the result —
+        # this is also what runs if fzf is only tool installed.
+        # Decorative lines below are written to fd 2 (not fd 1), since
+        # this function's stdout is captured by caller as result —
         # same reason debug()/notify() write to stderr elsewhere in this file.
         {
             echo ""
@@ -390,8 +417,14 @@ show_menu() {
         tui)
             tui_show_menu "$title" "$prompt" "${options[@]}"
             ;;
+        walker)
+            walker_show_menu "$title" "$prompt" "${options[@]}"
+            ;;
+        yofi)
+            yofi_show_menu "$title" "$prompt" "${options[@]}"
+            ;;
         *)
-            echo "ERROR: No supported backend found (rofi, yad, or tui)" >&2
+            echo "ERROR: No supported backend found (rofi, yad, walker, yofi or tui)" >&2
             exit 1
             ;;
     esac
@@ -418,6 +451,15 @@ show_input() {
         tui)
             tui_show_input "$title" "$prompt" "$default"
             ;;
+        walker)
+            walker_show_input "$title" "$prompt"
+            ;;
+        yofi)
+            # yofi has no free-text mode: walker or rofi if present, else terminal.
+            if command -v walker &>/dev/null; then walker_show_input "$title" "$prompt"
+            elif command -v rofi &>/dev/null; then rofi_show_input "$title" "$prompt" "$default"
+            else shell_show_input "$title" "$prompt" "$default"; fi
+            ;;
         terminal)
             shell_show_input "$title" "$prompt" "$default"
             ;;
@@ -429,7 +471,7 @@ show_input() {
 }
 
 # Blank submission restores the setting's configured default; Cancel returns
-# nonzero so callers leave the current value alone.
+# nonzero so callers leave current value alone.
 show_setting_input() {
     local value
     value=$(show_input "$1" "$2"$'\n'"Clear input for default: $4" "$3") || return 1
@@ -515,7 +557,7 @@ register_menu() {
         shift 2
     done
 
-    # Use a unique delimiter that won't appear in menu text
+    # Use unique delimiter that won't appear in menu text
     # Using ASCII Record Separator (0x1E) instead of Unit Separator
     local delimiter=$'\x1E'
     local old_ifs="$IFS"
@@ -670,7 +712,7 @@ Usage: $0 [OPTIONS]
 
 OPTIONS:
     -p, --preset FILE       Load menu preset from FILE
-    -b, --backend BACKEND         Force menu backend (rofi, yad, tui, auto)
+    -b, --backend BACKEND         Force menu backend (rofi, yad, walker, yofi, tui, auto)
         --input-backend BACKEND   Force value-entry backend (rofi, yad, tui, terminal, auto)
     -r, --rofi-config FILE  Custom rofi config file path
     -d, --debug             Enable debug mode

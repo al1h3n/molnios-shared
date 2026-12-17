@@ -1,4 +1,5 @@
-# ocr-region.sh — Capture a screen region and OCR it to a viewer window / clipboard
+#!/usr/bin/env bash
+# ocr-region.sh — Capture screen region and OCR it to viewer window / clipboard
 #
 # Dependencies: grim, slurp, tesseract5, wl-clipboard, libnotify (optional)
 # Viewer deps (one of): zenity | yad | your terminal emulator
@@ -137,7 +138,7 @@ open_viewer() {
             elif command -v "$TERM_CMD" &>/dev/null; then
                 VIEWER=term;   open_viewer "$file"
             else
-                # nothing to open — clipboard is already set, just notify
+                # nothing to open — clipboard is already set, notify
                 command -v notify-send &>/dev/null && \
                     notify-send -u normal "OCR" "Text copied to clipboard (no viewer found)."
             fi
@@ -145,7 +146,7 @@ open_viewer() {
     esac
 }
 
-# If --save, persist files first so the viewer can keep them open after cleanup
+# If --save, persist files first so viewer can keep them open after cleanup
 if $SAVE; then
     mkdir -p "$SCREENSHOTS_DIR"
     DEST_IMG="$SCREENSHOTS_DIR/ocr_${TIMESTAMP}.png"
@@ -156,11 +157,11 @@ if $SAVE; then
         notify-send -u low -i edit-copy "OCR" "Saved:\n• $DEST_TXT"
     open_viewer "$DEST_TXT"   # open the permanent copy
 else
-    # Copy tmp file to a stable path so it survives cleanup while viewer is open
+    # Copy tmp file to stable path so it survives cleanup while viewer is open
     VIEWER_TMP="$(mktemp /tmp/ocr_view_XXXXXX.txt)"
     cp "$TMP_TXT" "$VIEWER_TMP"
     open_viewer "$VIEWER_TMP"
-    # Clean up viewer tmp after a generous delay (viewer is backgrounded)
+    # Clean up viewer tmp after generous delay (viewer is backgrounded)
     ( sleep 300 && rm -f "$VIEWER_TMP" ) &
 fi
 

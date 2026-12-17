@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # MM    MM              dd           bb                         lll  1  hh      333333
 # MMM  MMM   aa aa      dd   eee     bb      yy   yy      aa aa lll 111 hh         3333 nn nnn
 # MM MM MM  aa aaa  dddddd ee   e    bbbbbb  yy   yy     aa aaa lll  11 hhhhhh    3333  nnn  nn
@@ -7,10 +8,9 @@
 # Support - al1h3n(tg,ds) | Donate me - ko-fi.com/al1h3n
 # playr v1 - first release.
 # Find easily what music you're listening to.
-# Part of the MolniOS project.
+# Part of MolniOS project.
 # ==============================================================================
 
-#!/bin/bash
 
 if playerctl status >>/dev/null 2>&1;then
 
@@ -18,11 +18,11 @@ if playerctl status >>/dev/null 2>&1;then
     STATUS=$(playerctl status)
     TEXT=$(playerctl metadata --format '{{default(title,"Emptiness")}} | {{default(artist,"Unknown")}} | {{duration(position)}}/{{duration(mpris:length)}}' | sed 's/&/&amp;/g')
     # {{x}}, x = default/title/artist/album/playerName/status/volume,
-    # Use default in cases where you need a placeholder.
+    # Use default in cases where you need placeholder.
 
-    if [[ $STATUS=="Playing" ]];then
+    if [[ $STATUS == "Playing" ]];then
         echo "  $TEXT"
-    elif [[ $STATUS=="Paused" ]];then
+    elif [[ $STATUS == "Paused" ]];then
         echo "  $TEXT"
     fi
 else

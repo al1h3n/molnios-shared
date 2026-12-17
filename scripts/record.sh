@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # MM    MM              dd           bb                         lll  1  hh      333333
 # MMM  MMM   aa aa      dd   eee     bb      yy   yy      aa aa lll 111 hh         3333 nn nnn
 # MM MM MM  aa aaa  dddddd ee   e    bbbbbb  yy   yy     aa aaa lll  11 hhhhhh    3333  nnn  nn
@@ -6,7 +7,7 @@
 #                                             yyyyy
 # Support - al1h3n(tg,ds) | Donate me - ko-fi.com/al1h3n
 # Molniux Recorder v1 - First release.
-# Part of the MolniOS project.
+# Part of MolniOS project.
 
 # n - number, s - string, d - dir, x - none.
 # -R: Set resolution [W:H]
@@ -14,7 +15,7 @@
 # -c: Set Codec [s]
 # -g: Geometry (from slurp) [s]
 # -f: Output file [d]
-# -a: Audio (if flag was set) [x]
+# -: Audio (if flag was set) [x]
 # -o: Use OBS Studio instead of wf-recorder [x]
 
 # ==============================================================================
@@ -31,10 +32,10 @@ RECORDER="wf-recorder"
 
 # 0.2. Functions.
 exists(){
-	command -v $1&>/dev/null
+	command -v "$1" &>/dev/null
 }
 
-# 1. Parse command line arguments (e.g., -a for audio).
+# 1. Parse command line arguments (e.g., -for audio).
 while getopts "R:r:c:g:f:ao" opt;do
   case $opt in
     R)
@@ -82,7 +83,7 @@ fi
 
 # 2.2. OBS case.
 if pgrep -x obs > /dev/null;then
-    # Send SIGINT to OBS to stop recording gracefully and save the file.
+    # Send SIGINT to OBS to stop recording gracefully and save file.
     pkill -INT -x obs
     notify-send -t 3000 "OBS Recording stopped" "File saved via OBS."
     exit 0
@@ -113,18 +114,18 @@ else
 fi
 
 # 4. Select region.
-if [ -z $GEOMETRY ]; then
+if [ -z "$GEOMETRY" ]; then
     # If user didn't provide -g, use slurp to select interactively
     GEOMETRY=$(slurp -b 000000CC -s FFFFFF00 -c 00FF00 -w 1)
-    
+
     # If user pressed Esc, slurp returns empty string. We exit.
-    if [ -z $GEOMETRY ];then
+    if [ -z "$GEOMETRY" ];then
         exit 0
     fi
 fi
 
-# 5. Start recording.
-wf-recorder -c $CODEC -F scale=$RESOLUTION -r $FPS $AUDIO_FLAG -g $GEOMETRY -f $FILE &
+# 5. Start recording. Quoted: slurp's geometry is "X,Y WxH" (one argument).
+wf-recorder -c "$CODEC" -F "scale=$RESOLUTION" -r "$FPS" ${AUDIO_FLAG:+"$AUDIO_FLAG"} -g "$GEOMETRY" -f "$FILE" &
 
 # Notify user.
-notify-send -u critical "Recording started" "Codec: $CODEC, Audio: $([ -n $AUDIO_FLAG ]&&echo "On"||echo "Off"), Resolution: $RESOLUTION@$FPS, Will be saved to $FILE"
+notify-send -u critical "Recording started" "Codec: $CODEC, Audio: $([ -n "$AUDIO_FLAG" ]&&echo "On"||echo "Off"), Resolution: $RESOLUTION@$FPS, Will be saved to $FILE"

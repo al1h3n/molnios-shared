@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # molnios-templates.sh - Template generator for MolniOS color system
-# Part of the MolniOS project.
+# Part of MolniOS project.
 # ==============================================================================
 # Generates application-specific config files from pywal color cache.
 # Works with any backend (pywal16, wallust, matugen) as long as colors are
@@ -20,8 +20,8 @@ COLORS_SH="$CACHE_DIR/wal/colors.sh"
 }
 
 # pywal16/wallust may reference $FZF_DEFAULT_OPTS (appending to it) inside
-# colors.sh. That variable is not set in this context, which kills the script
-# under set -u. Relax the unbound-variable check for just this one source.
+# colors.sh. That variable is not set in this context, which kills script
+# under set -u. Relax unbound-variable check for this one source.
 set +u
 # shellcheck disable=SC1090
 source "$COLORS_SH"
@@ -63,15 +63,15 @@ ensure_dir(){
     mkdir -p "$(dirname "$1")"
 }
 
-# Helper: resolve output path for files imported *relatively* by configs in the
-# molnios-shared tree (L_PATH/config/<sub>/).  When L_PATH is exported by
-# colorgen.sh the generated file lands next to the importing config so the
+# Helper: resolve output path for files imported *relatively* by configs in
+# molnios-shared tree (MOLNIOS_DIR/config/<sub>/).  When MOLNIOS_DIR is exported by
+# colorgen.sh generated file lands next to importing config so
 # relative @import / include works.  Falls back to ~/.config/<sub> when run
-# standalone so the script still works without colorgen.
+# standalone so script still works without colorgen.
 _cfg_out(){
     local sub="$1" file="$2"
-    if [[ -n "${L_PATH:-}" && -d "${L_PATH}/config/${sub}" ]]; then
-        echo "${L_PATH}/config/${sub}/${file}"
+    if [[ -n "${MOLNIOS_DIR:-}" && -d "${MOLNIOS_DIR}/config/${sub}" ]]; then
+        echo "${MOLNIOS_DIR}/config/${sub}/${file}"
     else
         echo "${CONFIG_DIR}/${sub}/${file}"
     fi
@@ -402,7 +402,7 @@ EOF
 # ══════════════════════════════════════════════════════════════════════════════
 
 generate_shell_exports(){
-    # colors.sh / colors.fish are already written by the backend.
+    # colors.sh / colors.fish are already written by backend.
     # Nothing to do here — kept for potential future use.
     :
 }
@@ -412,7 +412,7 @@ generate_shell_exports(){
 # ══════════════════════════════════════════════════════════════════════════════
 # pywal16 and wallust generate colors-wal.vim, NOT colors.vim.
 # dylanaraps/wal.vim reads ~/.cache/wal/colors.vim (g:wal_file default).
-# We generate it ourselves from the sourced variables so every backend works.
+# We generate it ourselves from sourced variables so every backend works.
 
 generate_wal_vim(){
     local out="$CACHE_DIR/wal/colors.vim"

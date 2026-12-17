@@ -86,3 +86,6 @@ todo
 TODO
 todo.md
 TODO.md
+# Rendered from *.in templates by molnixos (molni.templates) - per user, never commit.
+config/swaync/colors/noctalia.css
+config/wlogout/colors/noctalia.css

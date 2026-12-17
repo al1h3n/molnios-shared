@@ -2,7 +2,7 @@
 
 -- 1. Custom variables and directories.
 local home = os.getenv("HOME")
-local l_path = os.getenv("L_PATH") or (home .. "/.local/share/molnios")
+local l_path = os.getenv("MOLNIOS_DIR") or (home .. "/.local/share/molnios")
 _G.dir = l_path
 _G.conf = l_path .. "/config/"
 _G.scripts = l_path .. "/scripts/"

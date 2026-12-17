@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 . /etc/os-release
 
 case "$ID" in

@@ -3,13 +3,13 @@
 #   nix-shell ~/.config/shells/cpp.nix
 #   cp ~/.config/shells/cpp.nix shell.nix
 #
-# gcc and gnumake used to sit in environment.systemPackages with nothing on the
-# machine calling them. stdenv provides both here, scoped to the project.
+# gcc and gnumake used to sit in environment.systemPackages with nothing on
+# machine calling them. stdenv provides both here, scoped to project.
 { pkgs ? import <nixpkgs> { } }:
 
 pkgs.mkShell {
   # gcc/g++/ld/make come from stdenv. Listing pkgs.gcc explicitly would shadow
-  # the wrapper and drop the NixOS include/lib paths.
+  # wrapper and drop NixOS include/lib paths.
   packages = with pkgs; [
     cmake
     ninja

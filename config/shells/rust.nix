@@ -3,13 +3,13 @@
 #   nix-shell ~/.config/shells/rust.nix     # one-off
 #   cp ~/.config/shells/rust.nix shell.nix  # per-project, fish auto-enters it
 #
-# cargo, rustc and a linker are deliberately NOT in the system profile - they
-# have no users outside a project checkout.
+# cargo, rustc and linker are deliberately NOT in system profile - they
+# have no users outside project checkout.
 { pkgs ? import <nixpkgs> { } }:
 
 pkgs.mkShell {
   # mkShell already pulls in stdenv, so cc/ld/make are on PATH. Listing gcc
-  # here would shadow the wrapped compiler and break linking.
+  # here would shadow wrapped compiler and break linking.
   packages = with pkgs; [
     cargo
     rustc

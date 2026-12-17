@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
 # NIRI CONFIG HELPERS
 # ─────────────────────────────────────────────────────────────────────────────
@@ -9,8 +10,8 @@ _niri_config_path(){
     readlink -f "$raw" 2>/dev/null || echo "$raw"
 }
 
-# The settings live in modules/*.kdl, not in the entry file, which is nothing but
-# include lines. Every helper below used to grep the entry file and therefore
+# Settings live in modules/*.kdl, not in entry file, which is nothing but
+# include lines. Every helper below used to grep entry file and therefore
 # reported "No 'layout {}' block found" for every block that does exist.
 _niri_block_file(){
     local block="$1" cfg dir f
@@ -18,10 +19,10 @@ _niri_block_file(){
     dir=$(dirname "$cfg")
     for f in "$cfg" "$dir"/modules/*.kdl "$dir"/*.kdl;do
         [[ -f "$f" ]] || continue
-        # Anchored at column 0: these are top-level blocks, and an indented
+        # Anchored at column 0: these are top-level blocks, and indented
         # match picks up nested ones - "layout" resolved to input.kdl's
         # xkb { layout "us" } otherwise. The trailing alternation also catches
-        # bare keywords like prefer-no-csd that end the line.
+        # bare keywords like prefer-no-csd that end line.
         grep -qE "^${block}([[:space:]]*\\{|[[:space:]]*$)" "$f" && { echo "$f"; return 0; }
     done
     return 1
@@ -70,7 +71,7 @@ _niri_reload(){
     fi
 }
 
-# Guard: fail with a notification if a named top-level block is absent.
+# Guard: fail with notification if named top-level block is absent.
 _niri_require_block(){
     local block="$1" f
     if ! f=$(_niri_block_file "$block");then
@@ -86,7 +87,7 @@ _niri_require_block(){
 # ── Low-level KDL block editors (awk) ────────────────────────────────────────
 #
 # Depth is tracked BEFORE the increment on each line, so depth==1 inside the
-# awk body refers to direct children of the enclosing block.  The block-open
+# awk body refers to direct children of enclosing block. block-open
 # line ("layout {") is matched at depth==0 (before depth becomes 1).
 #
 # gsub(/\{/,"",tmp) returns the count of substitutions without touching $0.
@@ -219,7 +220,7 @@ _niri_set_border_width(){
     }
 }
 
-# Toggle a bare-keyword flag inside a named top-level block.
+# Toggle bare-keyword flag inside named top-level block.
 # "off", "xray", "always-center-single-column", etc.
 # Prints "on"  when the flag was just added (feature now ON in Niri's terms),
 # prints "off" when the flag was just removed.
@@ -261,7 +262,7 @@ _niri_toggle_block_flag(){
         }' "$cfg" > "${cfg}.tmp" && mv "${cfg}.tmp" "$cfg"
         echo "off"
     else
-        # Flag absent → insert it on the line after the block's opening brace
+        # Flag absent → insert it on line after block's opening brace
         awk -v BLK="$block" -v FLAG="$flag" '
         BEGIN { done=0 }
         !done && $0 ~ ("^[[:space:]]*" BLK "([[:space:]]|\\{)") && /\{/ {
@@ -275,11 +276,11 @@ _niri_toggle_block_flag(){
     fi
 }
 
-# Toggle a bare keyword at the very top level of the config (no enclosing block).
+# Toggle bare keyword at top level of config (no enclosing block).
 _niri_toggle_top_flag(){
     local flag="$1"
     local cfg
-    # A bare top-level keyword, so the flag name is what identifies the file.
+    # Bare top-level keyword, so flag name is what identifies file.
     cfg=$(_niri_block_file "$flag" || _niri_config_path)
     if grep -qE "^[[:space:]]*${flag}[[:space:]]*$" "$cfg"; then
         sed -i "/^[[:space:]]*${flag}[[:space:]]*$/d" "$cfg"
@@ -468,69 +469,39 @@ niri_blur_noise(){
 # NIRI DISPLAY FUNCTIONS
 # ─────────────────────────────────────────────────────────────────────────────
 
+# `niri msg --json outputs` is a list on new niri and a {name: output} map on
+# old niri; NIRI_OUTPUTS turns either into a list of outputs with .name.
+# jq instead of `python3 -c`: no Python start-up, and the output name is passed
+# with --arg instead of being pasted into program text.
+NIRI_OUTPUTS='if type == "array" then . else to_entries | map({name: .key} + .value) end'
+
 # List connector names from niri IPC.
 _niri_list_outputs(){
-    niri msg --json outputs 2>/dev/null | python3 -c "
-import json, sys
-try:
-    d = json.load(sys.stdin)
-    items = d if isinstance(d, list) else [{'name': k, **v} for k, v in d.items()]
-    for o in items:
-        n = o.get('name', '')
-        if n: print(n)
-except: sys.exit(1)
-" 2>/dev/null
+    niri msg --json outputs 2>/dev/null | jq -r "$NIRI_OUTPUTS"' | .[].name // empty' 2>/dev/null
 }
 
 # List modes for one output — current mode is tagged with *.
+# current_mode can be index or full mode object depending on niri version.
 _niri_list_modes(){
-    local output="$1"
-    niri msg --json outputs 2>/dev/null | python3 -c "
-import json, sys
-target = '$output'
-try:
-    d = json.load(sys.stdin)
-    items = d if isinstance(d, list) else [{'name': k, **v} for k, v in d.items()]
-    for o in items:
-        if o.get('name') != target:
-            continue
-        modes = o.get('modes', [])
-        cur   = o.get('current_mode')
-        # current_mode can be an int index or a full dict depending on niri version
-        if isinstance(cur, int):
-            cur = modes[cur] if 0 <= cur < len(modes) else {}
-        elif not isinstance(cur, dict):
-            cur = {}
-        for m in modes:
-            rr  = m.get('refresh_rate', 0) / 1000.0
-            tag = ' *' if (m.get('width')        == cur.get('width')        and
-                           m.get('height')       == cur.get('height')       and
-                           m.get('refresh_rate') == cur.get('refresh_rate')) else ''
-            print(f\"{m['width']}x{m['height']}@{rr:.3f}{tag}\")
-except: sys.exit(1)
-" 2>/dev/null
+    niri msg --json outputs 2>/dev/null | jq -r --arg t "$1" "$NIRI_OUTPUTS"'
+        | .[] | select(.name == $t)
+        | .modes as $m
+        | (.current_mode | if type == "number" then ($m[.] // {}) elif type == "object" then . else {} end) as $c
+        | $m[]
+        | "\(.width)x\(.height)@\(.refresh_rate / 1000 | floor).\("00\(.refresh_rate % 1000)" | .[-3:])"
+          + (if .width == $c.width and .height == $c.height and .refresh_rate == $c.refresh_rate then " *" else "" end)
+    ' 2>/dev/null
 }
 
-# Current fractional scale for an output.
+# Current fractional scale for output.
 _niri_current_scale(){
-    local output="$1"
-    niri msg --json outputs 2>/dev/null | python3 -c "
-import json, sys
-target = '$output'
-try:
-    d = json.load(sys.stdin)
-    items = d if isinstance(d, list) else [{'name': k, **v} for k, v in d.items()]
-    for o in items:
-        if o.get('name') == target:
-            scale = (o.get('logical') or {}).get('scale') or o.get('scale') or 1.0
-            print(scale); sys.exit(0)
-    print(1.0)
-except Exception: print(1.0)
-" 2>/dev/null
+    niri msg --json outputs 2>/dev/null | jq -r --arg t "$1" "$NIRI_OUTPUTS"'
+        | (map(select(.name == $t))[0] // {}) | .logical.scale // .scale // 1
+    ' 2>/dev/null || echo 1
 }
 
 _niri_default_scale(){
-    local output="$1" source="${L_PATH:-$HOME/.local/share/molnios}/config/niri/modules/monitors.kdl"
+    local output="$1" source="${MOLNIOS_DIR:-$HOME/.local/share/molnios}/config/niri/modules/monitors.kdl"
     awk -v OUT="$output" '
         $1=="output" { active=($2=="\"" OUT "\"") }
         active && $1=="scale" { print $2; found=1; exit }
@@ -566,7 +537,7 @@ _niri_set_output_val(){
             in_out=1
             print
             if (KEY=="mode") {
-                # A commented mode is not a setting. Insert an active mode
+                # Commented mode is not setting. Insert active mode
                 # immediately, or remove it when resetting to automatic.
                 if (VAL!="") print "    mode " VAL
                 done=1
@@ -648,8 +619,8 @@ niri_set_resolution(){
 # NIRI OVERVIEW FUNCTIONS
 #
 # These assume a top-level "overview { }" block exists in config.kdl.
-# If Niri 26.x does not expose such a block, remove the niri_overview
-# register_menu and its two entries from the preset.
+# If Niri 26.x does not expose such block, remove niri_overview
+# register_menu and its two entries from preset.
 # ─────────────────────────────────────────────────────────────────────────────
 
 # Add or remove a bare flag inside a block at any nesting depth. Prints "on"
@@ -774,7 +745,7 @@ niri_toggle_single_column_center(){
         }' "$cfg" > "${cfg}.tmp" && mv "${cfg}.tmp" "$cfg"
         notify "always-center-single-column: disabled"
     else
-        # Inject on the first line inside the layout block
+        # Inject on first line inside layout block
         awk '
         BEGIN { added=0 }
         !added && /^layout[[:space:]]*\{/ {
@@ -797,10 +768,10 @@ niri_toggle_prefer_no_csd(){
     notify "prefer-no-csd: $state"
 }
 
-# Liquid Glass (niri-glass). The effect renders in niri's background-effect
+# Liquid Glass (niri-glass). effect renders in niri's background-effect
 # path, so "blur #false" in that block switches the glass off with it. Flips the
-# value in place and prints the new one, instead of a read pass plus a write
-# pass over the same block.
+# value in place and prints new one, instead of read pass plus write
+# pass over same block.
 _niri_flip_in_subblock(){
     local block="$1" sub="$2" key="$3"
     local cfg new
@@ -846,9 +817,9 @@ niri_toggle_glass(){
     [[ "$new" == "#true" ]] && notify "Liquid Glass: enabled" || notify "Liquid Glass: disabled"
 }
 
-# Liquid Glass preset. Rewrites the include line in modules/glass.kdl, which is
-# the only place the active preset is named. Needs niri-glass: stock niri
-# rejects the liquid-glass node and would refuse to load the config.
+# Liquid Glass preset. Rewrites include line in modules/glass.kdl, which is
+# only place active preset is named. Needs niri-glass: stock niri
+# rejects liquid-glass node and would refuse to load config.
 niri_glass_preset(){
     _niri_check || return
 
@@ -876,8 +847,8 @@ niri_glass_preset(){
 
     sed -i "s|^\(// \)\?include \"glass/.*|include \"glass/${presets[$idx]}.kdl\"|" "$glass"
 
-    # niri refuses an invalid config outright, so validate before reloading and
-    # put the previous file back if this niri cannot parse liquid-glass.
+    # niri refuses invalid config outright, so validate before reloading and
+    # put previous file back if this niri cannot parse liquid-glass.
     if ! niri validate -c "$cfg" &>/dev/null;then
         mv "$glass.bak" "$glass"
         notify_error "Config rejected. Running niri has no liquid-glass support.\nEnable niri-glass in molnixos/pkgs/niri.nix first."

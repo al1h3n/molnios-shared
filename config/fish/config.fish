@@ -135,13 +135,17 @@ alias gbg='git status'
 alias ga='git add'
 alias gc='git commit -v'
 alias gcmsg='git commit -m'
-alias gp='git push'
+alias gp='git push -u'
 alias gr='git revert'
 alias grv="git remote -v"
 alias gra='git remote add'
 alias grset='git remote set-url'
 alias grrm='git remote remove'
 alias grmv='git remote rename'
+
+alias gap='git add .'
+alias gcl='git clone --depth=1 --filter=blob:none'
+alias gs='git switch'
 
 # Alias - OS-specific config.
 # ==========================================================
@@ -356,6 +360,11 @@ end
 function gb --description "Browse git branches"
     git branch | fzf
 end
+
+function gb --description "Browse remote git branches"
+    git branch -a | fzf
+end
+
 # ==========================================================
 
 # MolniOS functions.

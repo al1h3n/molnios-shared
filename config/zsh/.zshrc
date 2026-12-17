@@ -415,6 +415,7 @@ alias ra="radio"
 alias en="printenv|fzf --ghost 'These are environment variables on your PC'"
 alias a="alias|fzf --ghost 'These are existing alias in your shell'"
 alias gb="git branch|fzf --ghost 'These are branches in your git repo'"
+alias gba="git branch -a|fzf --ghost 'These are branches in your git repo'"
 
 # Open config dirs.
 alias v="nvim"
@@ -491,6 +492,11 @@ alias -s opus=$MEDIA
 alias -s mkv=$MEDIA
 alias -s mp4=$MEDIA
 alias -s mov=$MEDIA
+
+# git
+alias gap='git add .'
+alias gcl='git clone --depth=1 --filter=blob:none'
+alias gs='git switch'
 
 # 6. ZSH highlight colors — Gruvbox theme. (requires 24-bit terminal)
 typeset -A ZSH_HIGHLIGHT_STYLES
@@ -583,6 +589,7 @@ git-commit-msg() {
 zle -N git-commit-msg
 bindkey '^Xgc' git-commit-msg
 bindkey -s '^Xgp' 'git push origin '
+bindkey -s '^Xga' 'git --depth=1 --filter=blob:none '
 bindkey -s '^Xgs' 'git status\n'
 bindkey -s '^Xgl' 'git log --oneline -n 10\n'
 

@@ -33,6 +33,7 @@ On start a random Pokémon is printed (`pokemon-colorscripts -r`). Typing just a
 `Ctrl + XG` followed by:
 - `C` — types `git commit -m ""`, cursor inside the quotes.
 - `P` — types `git push origin ` (finish it yourself).
+- `A` — types `git clone --depth=1 --filter=blob:none` (finish it yourself).
 - `S` — runs `git status`.
 - `L` — runs `git log --oneline -n 10`.
 
@@ -102,7 +103,7 @@ On start a random Pokémon is printed (`pokemon-colorscripts -r`). Typing just a
 `proc` — process list; Enter runs `kill -9` on the selected process.<br>
 `en` — browse environment variables.<br>
 `a` — browse aliases.<br>
-`gb` — browse git branches (view only, it does not check out).
+`gb` — browse git branches (view only, it does not check out). `gba` to include remote branches.
 
 ---
 
@@ -183,6 +184,11 @@ Both shells:<br>
 `gr` — `git remote` (not revert; use `git revert`).<br>
 `gbg` — lists local branches whose upstream is gone (not status).<br>
 The plugin adds many more (`gst`, `gco`, `gl`...); see its docs.
+
+There are also **custom** ones.
+`gap` - `git add .`<br>
+`gcl` — `git clone --depth=1 --filter=blob:none`<br>
+`gs` — `git switch` (change branch to another one).
 
 ---
 

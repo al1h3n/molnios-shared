@@ -2,12 +2,26 @@
 Zellij configuration - made for MolniOS.
 To generate default config: zellij setup --dump-config > ~/.config/zellij/config.kdl
 Themes - https://zellij.dev/documentation/theme-list
+Default binds - https://github.com/zellij-org/zellij/blob/main/zellij-utils/assets/keybinds/default.kdl
+Settings - Ctrl + o + c. Default keybinds can be found there.
 */
 
 // Visuals.
 theme "gruvbox-dark"
 web_client {
-    font "monospace"
+    font "JetBrainsMono Nerd Font"
+    font_size 16
+    cursor_inactive_style "bar"
+}
+ui {
+    pane_frames {
+        rounded_corners true
+    }
+}
+terminal {
+    font "JetBrainsMono Nerd Font"
+    font_size 16
+    cursor_inactive_style "bar"
 }
 
 // Syntax.

@@ -94,7 +94,9 @@ alias ki="kitty -c $conf/kitty/kitty.conf"
 alias kitty="kitty -c $conf/kitty/kitty.conf"
 alias ze="zellij -c $conf/zellij/config.kdl"
 alias mostwanted="history | string match -r '^\S+' | sort | uniq -c | sort -nr | head -n 10"
-alias httpyac="httpyac $1 --json -a | jq -r ".requests[0].response.body" | jq | bat --language=json"
+function httpyac --wraps httpyac --description "Run an .http file, pretty-print the response body"
+    command httpyac $argv --json -a | jq -r '.requests[0].response.body' | jq | bat --language=json
+end
 
 function rr --description "rm-improved: safely remove files with confirmation"
     if test (count $argv) -eq 0
@@ -217,7 +219,7 @@ if test (uname) != Darwin
     end
 
     alias pa="sh $scripts/debug/path.sh"
-    alias u="molnios -u -dp" # repos + flake inputs + distro packages
+    alias u="topgrade"
     alias rec="sh $scripts/record.sh"
     alias mu="sh $scripts/shazam.sh 1"
     alias shazam="sh $scripts/shazam.sh 1"
@@ -255,7 +257,7 @@ if type -q nix
     alias ni="nix-shell -p"
     alias nic="doas nix-collect-garbage -d"
 
-    # Per-language dev shells from ~/.config/shells (molnixos: home/dots/shells.nix).
+    # Per-language dev shells from ~/.config/shells (molnixos: modules/home/apps/shells.nix).
     #   ns        - list templates
     #   ns rust   - enter that shell
     #   nsc rust  - drop it in as ./shell.nix, nix_hook then auto-enters on cd
@@ -309,6 +311,7 @@ alias dir="eza --icons always"
 alias ls="eza --icons always -la"
 alias lt="eza --icons always -TL 2"
 
+alias glob="globe -in"
 alias sakura="cbonsai -k 201,94,213,130 -lt .1"
 alias sakurastatic="cbonsai -k 201,94,213,130 -t .1"
 alias pokemon="pokemon-colorscripts -r"
@@ -546,8 +549,8 @@ bind \cxc copy-buffer-to-clipboard
 
 bind \cxgc 'commandline -i "git commit -m \""; commandline -i "\""; commandline -f backward-char'
 bind \cxgp 'commandline -i "git push origin "'
-bind \cxgs 'commandline -i "git status\n"'
-bind \cxgl 'commandline -i "git log --oneline -n 10\n"'
+bind \cxgs 'commandline -i "git status"; commandline -f execute'
+bind \cxgl 'commandline -i "git log --oneline -n 10"; commandline -f execute'
 bind \cxw 'commandline -i "wal --recursive -i \""; commandline -i "\""; commandline -f backward-char'
 # ==========================================================
 

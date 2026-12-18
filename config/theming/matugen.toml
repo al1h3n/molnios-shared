@@ -1,5 +1,5 @@
 # Matugen configuration with pywal-compatible output
-# Location: ~/.config/matugen/matugen.toml
+# Passed with -c ($MOLNIOS_DIR/config/theming/matugen.toml); not linked into ~/.config.
 # ==============================================================================
 
 [config]
@@ -10,17 +10,17 @@ set = true
 command = "awww img --transition-type any {{ image }}"
 
 [templates.pywal_colors]
-input_path = '~/.config/matugen/templates/colors.sh'
+input_path = '~/.local/share/molnios/config/matugen/templates/colors.sh'
 output_path = '~/.cache/wal/colors.sh'
 
 [templates.pywal_sequences]
-input_path = '~/.config/matugen/templates/sequences'
+input_path = '~/.local/share/molnios/config/matugen/templates/sequences'
 output_path = '~/.cache/wal/sequences'
 
 [templates.pywal_colors_fish]
-input_path = '~/.config/matugen/templates/colors.fish'
+input_path = '~/.local/share/molnios/config/matugen/templates/colors.fish'
 output_path = '~/.cache/wal/colors.fish'
 
 [templates.pywal_vim]
-input_path = '~/.config/matugen/templates/colors.vim'
+input_path = '~/.local/share/molnios/config/matugen/templates/colors.vim'
 output_path = '~/.cache/wal/colors.vim'

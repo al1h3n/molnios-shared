@@ -349,6 +349,7 @@ run_matugen(){
     # --type and --mode are global matugen options (before subcommand)
     matugen --type "${MATUGEN_SCHEME:-scheme-tonal-spot}" \
             --mode "${MATUGEN_MODE:-dark}" \
+            -c "$MOLNIOS_DIR/config/theming/matugen.toml" \
             image "$wal_src"
     local ret=$?
     [[ -n "$tmp_frame" ]] && rm -f "$tmp_frame"

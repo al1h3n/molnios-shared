@@ -21,7 +21,7 @@
 `Super + A/S/D/F/G/H; J/K/L` -  notes, browser, show desktop, full screen, discord, telegram; *previous* song, **pause|unpause**, *next* song.<br>
 `Super + Z/X/C/V/B` - exit hyprland, emoji picker, close, clipboard manager, OCR advanced (with language selection).
 
-`Super + Escape` - hibernate. `Super + Shift + Escape` - lock screen (hyprlock).<br>
+`Super + Escape` - suspend. `Super + Shift + Escape` - lock screen (hyprlock).<br>
 `Super + Shift + Q/W/E/R/T/P` - terminal multiplexer [zellij](https://github.com/zellij-org/zellij), **switch** window axis, yazi, reload wallpaper, freeze a wayland game, move to private workspace.<br>
 `Super + Shift + A/S/D/F; G/H` - move window to specified location (left, up, down, right). Open wallpaper *engine*, gamemode. <br>
 `Super + Shift + Z/X/C/V/B` - open Coding app/Spotify/MPV/bluetooth/network manager.<br>

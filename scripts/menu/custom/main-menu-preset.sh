@@ -166,14 +166,6 @@ power_suspend(){
     systemctl suspend
 }
 
-power_hibernate(){
-    systemctl hibernate
-}
-
-power_sleep(){
-    systemctl sleep
-}
-
 power_brightness(){
     local input
     input=$(show_input "Brightness" "Percentage (e.g. 50%) or relative (+10% / -10%):" "") || return
@@ -355,9 +347,7 @@ register_menu "power" \
     "⏻ Shutdown" "cmd:power_shutdown" \
     " Reboot" "cmd:power_reboot" \
     "󰈆 Logout" "cmd:power_logout" \
-    "󰤄 Suspend" "cmd:power_suspend" \
-    " Hibernate" "cmd:power_hibernate" \
-    "󰨣 Hybrid Sleep" "cmd:power_sleep"
+    "󰤄 Suspend" "cmd:power_suspend"
 
 # Connection Menu
 register_menu "connection" \

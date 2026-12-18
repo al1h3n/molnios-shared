@@ -68,7 +68,7 @@ local binds = {
 
     -- System.
     { M.." + space",         "hyprctl switchxkblayout current next" },
-    { M.." + escape",        "systemctl hybrid-sleep" },
+    { M.." + escape",        "systemctl suspend" },
     { M.." + SHIFT + escape", lock },
 
     -- Zoom.

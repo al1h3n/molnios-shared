@@ -14,7 +14,6 @@ main() {
 		"Lock"
 		"Logout"
 		"Suspend"
-		"Hibernate"
 		"Reboot"
 		"Shutdown"
 	)
@@ -36,7 +35,6 @@ main() {
 		Lock)      loginctl lock-session ;;
 		Logout)    loginctl terminate-session "$XDG_SESSION_ID" ;;
 		Suspend)   systemctl suspend ;;
-		Hibernate) systemctl hibernate ;;
 		Reboot)    systemctl reboot ;;
 		Shutdown)  systemctl poweroff ;;
 		*)         return 1 ;;

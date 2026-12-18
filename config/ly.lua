@@ -98,7 +98,7 @@ brightness_up_key = "F6",
 
 -- 4.2. Keys.
 hibernate_key = "F3",
-hibernate_cmd = "systemctl hybrid-sleep", -- Requires swap.
+hibernate_cmd = "systemctl suspend", -- Suspend: hibernate needs resume= on the kernel cmdline.
 sleep_key = "F4",
 sleep_cmd = "systemctl sleep",
 inactivity_cmd = "systemctl sleep",

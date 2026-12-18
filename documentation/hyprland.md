@@ -61,7 +61,7 @@
 `Super + B` → OCR (advanced, language selection)<br>
 
 #### Sleep
-`Super + Escape` - hibernate.<br>
+`Super + Escape` - suspend.<br>
 `Super + Shift + Escape` - lock screen.<br>
 
 #### Window management & workspace controls

@@ -63,7 +63,7 @@ binds {
     Mod+Shift+F hotkey-overlay-title="Move Right" { move-column-right; }
 
     // Screen locking / system
-    Mod+Escape hotkey-overlay-title="Hibernate" { spawn-sh "systemctl hybrid-sleep"; }
+    Mod+Escape hotkey-overlay-title="Suspend" { spawn-sh "systemctl suspend"; }
     Mod+Shift+Escape hotkey-overlay-title="Lock Screen" { spawn-sh "sh ~/.local/share/molnios/config/niri/variables.sh '$lock'"; }
 
     // --- Screenshots & Recording ---

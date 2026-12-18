@@ -24,7 +24,7 @@
 `Main + A/S/D/F/G/H; J/K/L` -  notes, browser, toggle **overview** (show desktop equivalent), full screen, discord, telegram; *previous* song, **pause|unpause**, *next* song.<br>
 `Main + Z/X/C/V/B` - exit niri, emoji picker, close window, clipboard manager, OCR advanced (with language selection).
 
-`Main + Escape` - hibernate. `Main + Shift + Escape` - lock screen (hyprlock).<br>
+`Main + Escape` - suspend. `Main + Shift + Escape` - lock screen (hyprlock).<br>
 `Main + Shift + Q/W/E/R/T` - terminal multiplexer [zellij](https://github.com/zellij-org/zellij), toggle **tabbed** column display, yazi, reload wallpaper, freeze a wayland game.<br>
 `Main + Shift + A/S/D/F; G/C` - move window/column to specified location (left column, up window, down window, right column). Gamemode, MPV player. <br>
 `Main + Shift + Z/X/C/V/B` - open Coding app/Spotify/MPV/bluetooth/network manager.<br>

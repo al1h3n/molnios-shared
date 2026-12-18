@@ -15,4 +15,6 @@ hl.config({
 hl.config({
     general = { allow_tearing = true },
     debug = { vfr = 1 },
+    -- Don't auto-switch the monitor to HDR when a fullscreen app requests it.
+    render = { cm_auto_hdr = 0 },
 })

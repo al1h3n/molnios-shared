@@ -224,7 +224,9 @@ ${_BLD}Options:${_RST}
         fi
 
         _info "Cloning…"
-        if git clone --depth 1 --filter=blob:none "$CLONE_URL" "$DEST"; then
+        # No --filter here: a full checkout needs every blob anyway, and
+        # blob:none would only add a second round trip to fetch them.
+        if git clone --depth 1 --single-branch "$CLONE_URL" "$DEST"; then
             local FINAL_SHA
             FINAL_SHA="$(git -C "$DEST" rev-parse HEAD 2>/dev/null)"
             rm -rf "$DEST/.git"
@@ -340,16 +342,28 @@ ${_BLD}Options:${_RST}
 # ==============================================================================
 #  AIO Frontend Functions
 # ==============================================================================
+# Writes the repo list to $CACHE_FILE. fd already walks the tree in parallel.
+scan_repos() {
+    # "/" already contains $HOME: scanning both walked home twice.
+    local dirs=("${SEARCH_DIRS[@]}") d
+    for d in "${SEARCH_DIRS[@]}"; do
+        [[ $d == / ]] && { dirs=(/); break; }
+    done
+
+    # --prune: do not descend into a found .git. /nix/store is huge and read-only.
+    # Write to a temp file and rename, so fzf never reads a half-written list.
+    local tmp="$CACHE_FILE.$$"
+    fd -H --prune -t d '^\.git$' "${dirs[@]}" -a \
+        -E /proc -E /sys -E /dev -E /mnt -E /run -E /nix/store \
+        --format '{//}' 2>/dev/null | sort -u > "$tmp"
+    mv -f "$tmp" "$CACHE_FILE"
+}
+
 update_cache() {
     clear
     title
     echo -e "${YELLOW}Finding .git directories in [${SEARCH_DIRS[*]}] and updating cache...${RESET}"
-
-    # Exclude typical mount points and hidden system dirs to significantly increase performance
-    fd -H '^\.git$' "${SEARCH_DIRS[@]}" -t d -a -E /proc -E /sys -E /dev -E /mnt -E /run 2>/dev/null | \
-        sed 's#/\.git/*$##' | \
-        sort -u > "$CACHE_FILE"
-
+    scan_repos
     echo -e "${GREEN}Cache updated successfully!${RESET}"
     sleep 1
 }
@@ -428,25 +442,33 @@ manage_repo() {
         title
 
         # --- Fetch Repository State Info ---
-        local current_branch
-        current_branch=$(git branch --show-current 2>/dev/null)
-        [[ -z "$current_branch" ]] && current_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null)
-        [[ -z "$current_branch" ]] && current_branch="HEAD"
+        # One `git status --porcelain=v2 --branch` gives branch, upstream,
+        # ahead/behind and changed files (was 5 separate git calls).
+        local current_branch="HEAD" upstream="" oid="" line a b
+        local uncommitted=0 ahead=0 behind=0 has_ab=false
+        while IFS= read -r line; do
+            case $line in
+                "# branch.oid "*)      oid=${line#"# branch.oid "} ;;
+                "# branch.head "*)     current_branch=${line#"# branch.head "} ;;
+                "# branch.upstream "*) upstream=${line#"# branch.upstream "} ;;
+                "# branch.ab "*)       read -r _ _ a b <<< "$line"
+                                       ahead=${a#+}; behind=${b#-}; has_ab=true ;;
+                "#"*) ;;
+                *) ((uncommitted++)) ;;
+            esac
+        done < <(git status --porcelain=v2 --branch 2>/dev/null)
+        [[ $current_branch == "(detached)" ]] && current_branch="HEAD"
+        # Upstream configured but its ref is gone: same as no upstream.
+        [[ $has_ab == false ]] && upstream=""
 
-        local uncommitted
-        uncommitted=$(git status --porcelain 2>/dev/null | wc -l)
-        uncommitted=$((uncommitted)) # Trim whitespaces
-
-        local last_commit
-        last_commit=$(git log -1 --format="%cd" --date=relative 2>/dev/null || echo "None")
-
-        local upstream
-        upstream=$(git rev-parse --abbrev-ref --symbolic-full-name "@{u}" 2>/dev/null)
+        local last_commit="None"
+        [[ -n $oid && $oid != "(initial)" ]] &&
+            last_commit=$(git log -1 --format="%cd" --date=relative 2>/dev/null)
 
         local repo_status=""
 
         if [[ -z "$upstream" ]]; then
-            if git rev-parse HEAD >/dev/null 2>&1; then
+            if [[ -n $oid && $oid != "(initial)" ]]; then
                 if [[ $uncommitted -gt 0 ]]; then
                     repo_status="${YELLOW}📝 Uncommitted changes ($uncommitted files)${RESET}"
                 else
@@ -456,11 +478,6 @@ manage_repo() {
                 repo_status="${RED}🐣 Empty repository${RESET}"
             fi
         else
-            local counts
-            counts=$(git rev-list --left-right --count "HEAD...@{u}" 2>/dev/null)
-            local ahead=$(echo "$counts" | awk '{print $1}')
-            local behind=$(echo "$counts" | awk '{print $2}')
-
             if [[ $uncommitted -gt 0 ]]; then
                 repo_status="${YELLOW}📝 Uncommitted changes ($uncommitted files)${RESET}"
                 [[ $ahead -gt 0 ]] && repo_status+=" | ${BLUE}Ahead by $ahead${RESET}"
@@ -682,8 +699,27 @@ manage_repo() {
                         git commit -m "$msg"
                         echo ""
 
+                        # Push to every mirror at the same time. No prompts in
+                        # parallel (they would clash); a mirror that needs one
+                        # fails here and is retried alone, interactively, below.
+                        local push_dir r rc
+                        push_dir=$(mktemp -d)
+                        local -A push_pid=()
                         for r in $remotes; do
-                            echo -e "${BLUE}Pushing to remote: ${WHITE}$r${RESET}"
+                            GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh} -o BatchMode=yes" \
+                                git push "$r" "$current_branch" > "$push_dir/${r//\//_}" 2>&1 &
+                            push_pid[$r]=$!
+                        done
+                        local failed=()
+                        for r in $remotes; do
+                            wait "${push_pid[$r]}"; rc=$?
+                            echo -e "${BLUE}Remote: ${WHITE}$r${RESET}"
+                            sed 's/^/  /' "$push_dir/${r//\//_}"
+                            ((rc)) && failed+=("$r")
+                        done
+                        rm -rf "$push_dir"
+                        for r in "${failed[@]}"; do
+                            echo -e "\n${YELLOW}Retrying $r interactively...${RESET}"
                             git push "$r" "$current_branch"
                         done
                         echo -e "\n${GREEN}Immediate Push completed!${RESET}"
@@ -811,7 +847,7 @@ select_repo() {
 
         # Select Repository with FZF
         local selected_repo
-        selected_repo=$(cat "$CACHE_FILE" | fzf \
+        selected_repo=$(fzf < "$CACHE_FILE" \
             --prompt="Select Repo> " \
             --header="GitCooker - Select a Repository (Press Ctrl-R to refresh cache, Esc to return to Main Menu)" \
             --header-first \
@@ -960,6 +996,12 @@ main() {
             exit 1
         fi
     done
+
+    # Cache exists: refresh it in the background while the menu is shown.
+    if [[ -f "$CACHE_FILE" ]]; then
+        scan_repos &>/dev/null &
+        disown
+    fi
 
     # Enter Main Menu Loop
     main_menu

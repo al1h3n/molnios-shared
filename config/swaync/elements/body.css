@@ -2,6 +2,16 @@
   /* The notification Close Button */
   min-width: 24px;
   min-height: 24px;
+  /* 6px gap to the body's top and right border, same as the text's inset
+     from the left. The margins also count .notification's own 1px/4px. */
+  margin-top: 7px;
+  margin-right: 11px;
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+  /* +3px top and bottom (swaync default: 4px) make a title-only notification
+     6 + 24 + 6 = 36px tall, so the button is centered on one line too. */
+  padding: 7px 4px;
 }
 
 .notification-row .notification-background .notification {
@@ -50,7 +60,21 @@
   margin: 100px;
 } */
 
-.notification:hover {
+/* Scale the overlay, not .notification: the close button is the overlay's
+   other child, so scaling only .notification left it small and off the
+   corner. Hovering the button keeps the overlay hovered, so nothing jumps. */
+.notification-row .notification-background {
+  transition: var(--hover-tranistion);
+}
+
+/* Room to grow: the popup window clips anything past its edges, and 1.06 of
+   500px is 30px. 15px each side covers it; notification-window-width in
+   swaync.json is 30px wider to keep the body the same size. */
+.floating-notifications .notification-row .notification-background {
+  padding: 0 15px;
+}
+
+.notification-row .notification-background:hover {
   transform: scale(1.06);
 }
 

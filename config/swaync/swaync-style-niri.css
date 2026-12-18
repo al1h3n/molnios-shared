@@ -1,0 +1,10 @@
+/* niri: same style, near-opaque body.
+ * swaync gives the compositor no blur shape, so niri can only blur its whole
+ * 500px x full-height window (see the disabled layer-rule in niri rules.kdl).
+ * Without blur, the 0.6 body is see-through, so niri gets a solid one. */
+@import "swaync-style.css";
+
+:root {
+  --noti-bg: alpha(@card_bg_color, 0.94);
+  --noti-bg-hover: alpha(@card_bg_color, 0.88);
+}

@@ -61,7 +61,7 @@ bluetooth="blueman-applet"
 bar_waybar="waybar -c $conf/waybar/config-niri.jsonc -s $conf/waybar/style.css" # Pointed to your niri config
 noctalia="noctalia"
 qbar="qs"
-notify="swaync -c $conf/swaync/swaync.json -s $conf/swaync/swaync-style.css"
+notify="swaync -c $conf/swaync/swaync.json -s $conf/swaync/swaync-style-niri.css"
 lock="hyprlock -q -c $conf/hypr/hyprlock-glass.conf"
 
 # Appearance

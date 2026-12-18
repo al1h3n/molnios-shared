@@ -169,8 +169,6 @@ if hl.plugin.hyprglass then
     -- hand. mask_threshold is layer_rule ignore_alpha, kept above the shadow
     -- alpha so the glass does not bleed into the drop shadow.
     for _, ns in ipairs({
-        "swaync-control-center",
-        "swaync-notification-window",
         "rofi",
         "snappy-switcher",
         "logout_dialog",
@@ -189,6 +187,10 @@ if hl.plugin.hyprglass then
         "noctalia-panel",
         "noctalia-notification",
         "molni-waybar",
+        -- swaync too: its windows are full height and mostly empty, so the
+        -- plate must follow the notification pixels, not the window rectangle.
+        "swaync-control-center",
+        "swaync-notification-window",
     }) do
         hg.layer(ns, { mask_threshold = 0.5, mask_mode = "alpha" })
     end

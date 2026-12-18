@@ -1,0 +1,12 @@
+selection_wrap = true
+keybind_symbols = false
+resume_last_query = true
+ext_background_effect_blur = true
+blur_corner_radius = 20
+
+[columns]
+"symbols" = 4
+"desktopapplications" = 2
+
+[placeholders]
+"default" = { input = "Ask me anything", list = "What are you doing?" }

@@ -68,7 +68,7 @@ detect_input_backend() {
 # 4. Fallback input renderer.
 _menu_term_cmd() {
     if command -v wezterm &>/dev/null;then echo "wezterm start --class floating --"
-    elif command -v kitty &>/dev/null;then echo "kitty --class floating -e"
+    elif command -v kitty &>/dev/null;then echo "kitty -1 --class floating -e"
     elif command -v ghostty &>/dev/null;then echo "ghostty -e"
     elif command -v alacritty &>/dev/null;then echo "alacritty -e"
     elif command -v xterm &>/dev/null;then echo "xterm -e"
@@ -201,7 +201,7 @@ walker_show_input() {
 yofi_show_menu() {
     local title="$1" prompt="$2" choice i
     shift 2
-    choice=$(printf '%s\n' "$@" | yofi --prompt "$(_one_line "$title" "$prompt")" dialog 2>/dev/null) || { echo ""; return; }
+    choice=$(printf '%s\n' "$@" | yofi -d -q --config-file $MOLNIOS_CONFIG/yofi.config --prompt "$(_one_line "$title" "$prompt")" dialog 2>/dev/null) || { echo ""; return; }
     for ((i = 1; i <= $#; i++)); do
         [[ "${!i}" == "$choice" ]] && { echo $((i - 1)); return; }
     done

@@ -1,0 +1,4 @@
+- Type `;` to see all possible types of query.
+- `'` to disable fuzzy searching.
+- `#` to add an argument. E.g. `firefox#https://example.com`
+-

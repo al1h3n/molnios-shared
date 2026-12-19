@@ -24,7 +24,32 @@
 }
 
 .notification-row .notification-background .notification.critical {
-  background: var(--notification-color-critical); /* 60% opacity. */
+  background: var(--notification-color-critical);
+}
+
+/* One painted layer per notification. The default action is a GtkButton, so
+   the GTK theme paints its own background (and a different corner radius)
+   on top of .notification, most visibly on :hover. Two stacked rounded fills
+   leave the lower one peeking out at the corners and antialiased edges, and
+   scale(1.06) below magnifies that fringe - on critical it reads as a red
+   border. Keep the button bare and change .notification's own fill instead:
+   same result on niri, Hyprland and every urgency. */
+.notification-row .notification-background .notification .notification-default-action,
+.notification-row .notification-background .notification .notification-default-action:hover,
+.notification-row .notification-background .notification .notification-default-action:active {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  outline: none;
+  border-radius: var(--rounding-notification);
+}
+
+.notification-row .notification-background:hover .notification {
+  background: var(--noti-bg-hover);
+}
+
+.notification-row .notification-background:hover .notification.critical {
+  background: var(--notification-color-critical-hover);
 }
 
 .notification {

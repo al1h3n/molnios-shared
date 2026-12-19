@@ -26,10 +26,14 @@
   box-shadow: var(--notification-shadow);
 }
 
-.control-center .control-center-list .notification .notification-default-action:hover,
-.control-center .control-center-list .notification .notification-action:hover {
-  /* Hovering background in center. */
+/* Hovering background in center: painted on .notification itself, not on the
+   default action / action strip on top of it (see body.css: stacked fills
+   leave the lower one, red on critical, showing at the corners). */
+.control-center .control-center-list .notification:hover {
   background-color: var(--noti-bg-hover);
+}
+.control-center .control-center-list .notification.critical:hover {
+  background-color: var(--notification-color-critical-hover);
 }
 
 .notification-group {

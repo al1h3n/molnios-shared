@@ -6,7 +6,7 @@ spawn-at-startup "blueman-applet"
 
 // Core Daemons (Waybar, SwayNC, Wallpaper)
 spawn-sh-at-startup "noctalia"
-spawn-sh-at-startup "swaync -c ~/.local/share/molnios/config/swaync/swaync.json -s ~/.local/share/molnios/config/swaync/swaync-style.css"
+spawn-sh-at-startup "swaync -c ~/.local/share/molnios/config/swaync/swaync.json -s ~/.local/share/molnios/config/swaync/swaync-style-niri.css"
 spawn-at-startup "waypaper" "--restore"
 spawn-at-startup "mpvpaper-stop"
 spawn-sh-at-startup "~/.local/share/molnios/scripts/colors/borderline.sh"

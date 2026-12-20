@@ -14,6 +14,13 @@ input {
         accel-profile "flat"
     }
 
+    // Laptops. libinput defaults leave tap-to-click off.
+    touchpad {
+        tap // Tap = click (2 fingers: right, 3: middle).
+        dwt // Ignore touchpad while typing.
+        natural-scroll // Same as Hyprland.
+    }
+
     warp-mouse-to-focus
     focus-follows-mouse max-scroll-amount="5%" // The more, the less space required to focus.
     workspace-auto-back-and-forth // Auto switch to previous when clicked 2 times on current display.

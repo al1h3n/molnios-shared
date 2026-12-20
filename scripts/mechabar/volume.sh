@@ -1,123 +1,147 @@
 #!/usr/bin/env bash
 #
-# Connect to a Wi-Fi network
+# Adjust default device volume
 #
 # Dependencies:
-#   - networkmanager (nmcli)
-#   - fzf
+#   - libpulse (pactl)
 #   - libnotify (notify-send)
 #
 # Author:  Jesse Mirabel <sejjymvm@gmail.com>
-# Date:    August 11, 2025
+# Date:    September 07, 2025
 # License: MIT
+
+VALUE=2
+MIN=0
+MAX=100
 
 print_help() {
 	local script=${0##*/}
 
 	cat <<-EOF
-		$script: $script <option>
-		    Connect to a Wi-Fi network
+		$script: $script <device> <option> [value]
+		    Adjust default device volume
+
+		    Devices:
+		      input     Use @DEFAULT_SOURCE@
+		      output    Use @DEFAULT_SINK@
 
 		    Options:
-		      off       Turn Wi-Fi off
-		      on        Turn Wi-Fi on
-		      menu      Turn Wi-Fi on and launch the Wi-Fi menu
+		      mute      Toggle mute status
+		      set       Set volume to [value]%
+		      up        Increase volume by [value]% (default: +$VALUE%)
+		      down      Decrease volume by [value]% (default: -$VALUE%)
 	EOF
 }
 
 get_status() {
-	nmcli radio wifi
+	local muted
+	muted=$(pactl "get-${DEVICE_TYPE}-mute" "$DEVICE_NAME" | awk '{print $2}')
+
+	case $muted in
+		yes) printf "muted" ;;
+		no)  printf "unmuted" ;;
+	esac
 }
 
-turn_off() {
-	local status
-	status=$(get_status)
-
-	[[ $status == disabled ]] && return 0
-
-	nmcli radio wifi off
-
-	notify-send "Wi-Fi Off" --icon "network-wireless-off" \
-		--hint "string:x-canonical-private-synchronous:network"
+get_volume() {
+	pactl "get-${DEVICE_TYPE}-volume" "$DEVICE_NAME" | awk '{print $5}' |
+		tr -d "%"
 }
 
-turn_on() {
-	local status
-	status=$(get_status)
+get_icon() {
+	local status=$1
+	local volume=$2
 
 	case $status in
-		enabled)  return 0 ;;
-		disabled) nmcli radio wifi on ;;
+		muted)
+			printf "%s-muted" "$DEVICE_ICON"
+			;;
+		unmuted)
+			if ((volume < MAX * 33 / 100)); then
+				printf "%s-low" "$DEVICE_ICON"
+			elif ((volume < MAX * 66 / 100)); then
+				printf "%s-medium" "$DEVICE_ICON"
+			else
+				printf "%s-high" "$DEVICE_ICON"
+			fi
+			;;
 	esac
-
-	notify-send "Wi-Fi On" --icon "network-wireless-on" \
-		--hint "string:x-canonical-private-synchronous:network"
 }
 
-scan_off() {
-	kill "$PID"
-	wait "$PID"
+toggle_mute() {
+	pactl "set-${DEVICE_TYPE}-mute" "$DEVICE_NAME" toggle
+
+	local status volume icon
+	status=$(get_status)
+	volume=$(get_volume)
+	icon=$(get_icon "$status" "$volume")
+
+	notify-send "${device^}: ${status^}" --icon "$icon" \
+		--hint "string:x-canonical-private-synchronous:volume"
 }
 
-scan_on() {
-	while true; do
-		nmcli device wifi rescan
-		sleep 10
-	done &
-	PID=$!
-}
+set_volume() {
+	local volume=$1
 
-launch_menu() {
-	local list="nmcli device wifi list --rescan no"
+	((volume < MIN)) && volume=$MIN
+	((volume > MAX)) && volume=$MAX
 
-	local opts=(
-		--bind="start,every(2):reload-sync($list)"
-		--border-label=" Wi-Fi Networks "
-		--border="sharp"
-		--cycle
-		--ghost="Search"
-		--header-lines=1
-		--highlight-line
-		--info="inline-right"
-		--reverse
-	)
+	pactl "set-${DEVICE_TYPE}-volume" "$DEVICE_NAME" "${volume}%"
 
-	local bssid
-	bssid=$(fzf "${opts[@]}" | awk '{print $1}')
+	local status icon
+	status=$(get_status)
+	icon=$(get_icon "$status" "$volume")
 
-	[[ -z $bssid ]] && return 1
-
-	if [[ $bssid == '*' ]]; then
-		notify-send "Wi-Fi" "Already connected to this network" \
-			--icon "package-install"
-		return 0
-	fi
-
-	printf "Connecting...\n"
-
-	if ! nmcli --ask device wifi connect "$bssid"; then
-		notify-send "Wi-Fi" "Failed to connect" --icon "package-purge"
-		return 1
-	fi
-
-	notify-send "Wi-Fi" "Successfully connected" --icon "package-install"
+	notify-send "${device^}: ${volume}%" --icon "$icon" \
+		--hint "int:value:${volume}" \
+		--hint "string:x-canonical-private-synchronous:volume"
 }
 
 main() {
-	local option=$1
+	local device=$1
+	local option=$2
+	local value=${3:-$VALUE}
+
+	if ! [[ $value =~ ^[1-9][0-9]*$ ]]; then
+		printf "%s: value must be an integer greater than 0\n" "${0##*/}" >&2
+		return 1
+	fi
+
+	case $device in
+		input)
+			DEVICE_TYPE="source"
+			DEVICE_NAME="@DEFAULT_SOURCE@"
+			DEVICE_ICON="mic-volume"
+			;;
+		output)
+			DEVICE_TYPE="sink"
+			DEVICE_NAME="@DEFAULT_SINK@"
+			DEVICE_ICON="audio-volume"
+			;;
+		*)
+			print_help >&2
+			return 1
+			;;
+	esac
 
 	case $option in
-		off)
-			turn_off
+		mute)
+			toggle_mute
 			;;
-		on)
-			turn_on
+		set)
+			set_volume "$value"
 			;;
-		menu)
-			turn_on
-			trap scan_off EXIT
-			scan_on
-			launch_menu
+		up)
+			local volume
+			volume=$(get_volume)
+
+			set_volume $((volume + value))
+			;;
+		down)
+			local volume
+			volume=$(get_volume)
+
+			set_volume $((volume - value))
 			;;
 		*)
 			print_help >&2

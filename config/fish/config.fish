@@ -269,7 +269,7 @@ if test (uname) != Darwin
 
     # Mechabar.
     set mecha "$scripts/mechabar"
-    alias p="sh $mecha/power-menu.sh"
+    alias p="sh $mecha/power.sh"
     alias n="sh $mecha/network.sh menu"
     alias b="sh $mecha/bluetooth.sh menu"
     alias bu="sh $mecha/backlight.sh up 5"

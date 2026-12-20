@@ -641,6 +641,15 @@ copy-buffer-to-clipboard() {
 zle -N copy-buffer-to-clipboard
 bindkey '^Xc' copy-buffer-to-clipboard
 
+# Ctrl+V pastes text (kitty passes Ctrl+V through, like fish's default).
+paste-from-clipboard() {
+  local clip
+  if [[ $OSTYPE == darwin* ]]; then clip=$(pbpaste); else clip=$(wl-paste --no-newline --type text 2>/dev/null); fi
+  LBUFFER+=$clip
+}
+zle -N paste-from-clipboard
+bindkey '^V' paste-from-clipboard
+
 # Dynamic hotkeys. (custom cursor placement).
 git-commit-msg() {
   LBUFFER+='git commit -m "'

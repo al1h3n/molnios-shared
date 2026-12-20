@@ -1,0 +1,5 @@
+// Entry point: niri's default path, and the file Noctalia checks for its include.
+include "niri.kdl"
+
+// Noctalia's colours, written once it runs (optional: fresh installs start without it).
+include optional=true "noctalia.kdl"

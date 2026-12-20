@@ -613,6 +613,7 @@ function copy-buffer-to-clipboard
     commandline -f repaint
 end
 bind \cxc copy-buffer-to-clipboard
+bind \cv fish_clipboard_paste # kitty passes Ctrl+V through.
 
 bind \cxgc 'commandline -i "git commit -m \""; commandline -i "\""; commandline -f backward-char'
 bind \cxgp 'commandline -i "git push origin "'

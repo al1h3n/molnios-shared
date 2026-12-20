@@ -6,8 +6,11 @@ local home = os.getenv("HOME")
 local l_path = os.getenv("MOLNIOS_DIR") or (home .. "/.local/share/molnios")
 local conf = l_path .. "/config/"
 
--- 2. Tell Lua to look for modules in $conf/hyprland/modules
-package.path = package.path .. ";" .. conf .. "hyprland/modules/?.lua"
+-- 2. Tell Lua to look for modules in $conf/hyprland/modules, and in
+-- ~/.config/hypr for files apps write there (HyprMod). Hyprland's own config
+-- root is the Nix store (hyprland.lua is a link into it), so ~/.config/hypr
+-- is not searched unless it is added here.
+package.path = package.path .. ";" .. conf .. "hyprland/modules/?.lua;" .. home .. "/.config/hypr/?.lua"
 
 -- 3. Expose global variables for other modules.
 _G.dir = l_path
@@ -36,8 +39,14 @@ require("autostart")
 require("theme")
 require("visual")
 
--- Hyprmod's module.
-require("hyprland-gui")
+-- Hyprmod's module: the hyprmod app writes ~/.config/hypr/hyprland-gui.lua the
+-- first time you save in it, so a fresh install has none. Only "not found" is
+-- skipped; an error inside the file still shows. Keep the literal
+-- require("hyprland-gui"): hyprmod looks for it to know its file is loaded.
+local gui_ok, gui_err = pcall(function() require("hyprland-gui") end)
+if not gui_ok and not tostring(gui_err):find("module 'hyprland-gui' not found", 1, true) then
+    error(gui_err, 0)
+end
 
 -- Plugins.
 require("hyprglass")

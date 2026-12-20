@@ -2,11 +2,13 @@
 -- Hyprland reloads after loading plugins; the API is absent on the first pass.
 hl.plugin.load("/etc/profiles/per-user/" .. (os.getenv("USER") or "") .. "/lib/hypr3d.so")
 
-if hl.plugin.hypr3d then
+-- Scenes are a separate download: without them hypr3d is loaded but not set up
+-- (an unguarded dofile of a missing file breaks the whole config).
+local home = os.getenv("HOME")
+local library = home .. "/Downloads/Hypr3D_Scenes/"
+local found, scenes = pcall(dofile, library .. "scenes.lua")
+if hl.plugin.hypr3d and found and type(scenes) == "table" and scenes[1] then
     local hypr3d = hl.plugin.hypr3d
-    local home = os.getenv("HOME")
-    local library = home .. "/Downloads/Hypr3D_Scenes/"
-    local scenes = dofile(library .. "scenes.lua")
     local selected = "cedar"
     local state = io.open(home .. "/.config/hypr/hypr3d-scene")
     if state then

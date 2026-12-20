@@ -17,4 +17,6 @@ include "xwayland.kdl"
 include "glass.kdl"
 
 // Niri plugins.
-include "~/.config/niri/noctalia.kdl"
+// Noctalia writes noctalia.kdl (its colours) once it runs, and it only runs
+// inside niri: optional, so a fresh install still starts without it.
+include optional=true "~/.config/niri/noctalia.kdl"

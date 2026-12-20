@@ -9,13 +9,8 @@ window-rule {
     geometry-corner-radius 17
     clip-to-geometry true
     opacity 0.9 // Inactive opacity.
-    popups {
-        geometry-corner-radius 12
-        background-effect {
-            blur true
-            xray false
-        }
-    }
+    // No popup blur: menus of LibreWolf, Qt (64Gram) and Electron apps draw their
+    // shadow inside the surface, so niri blurred a rectangle behind them.
 }
 
 // Active window opacity.
@@ -70,16 +65,6 @@ window-rule {
     background-effect {
         blur true
         xray false
-    }
-}
-
-// 64Gram's menus carry transparent shadow margins, so popup blur filled a rectangle.
-window-rule {
-    match app-id=r#"^io\.github\.tdesktop_x64\.TDesktop$"#
-    popups {
-        background-effect {
-            blur false
-        }
     }
 }
 

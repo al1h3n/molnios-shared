@@ -98,7 +98,6 @@ unalias g 2>/dev/null
 g() {
     git "$@" --filter=blob:none --depth=1
 }
-alias grv="git remote -v"
 alias k="killall"
 alias pk="pkill"
 alias q="fish"
@@ -430,8 +429,9 @@ alias ra="radio"
 
 alias en="printenv|fzf --ghost 'These are environment variables on your PC'"
 alias a="alias|fzf --ghost 'These are existing alias in your shell'"
-alias gb="git branch|fzf --ghost 'These are branches in your git repo'"
-alias gba="git branch -a|fzf --ghost 'These are branches in your git repo'"
+unalias gb gba 2>/dev/null
+gb(){ __gin branch "$@" | fzf --ghost 'These are branches in your git repo'; }
+gba(){ __gin 'branch -a' "$@" | fzf --ghost 'These are branches in your git repo'; }
 
 # Open config dirs.
 alias v="nvim"
@@ -509,45 +509,53 @@ alias -s mkv=$MEDIA
 alias -s mp4=$MEDIA
 alias -s mov=$MEDIA
 
-# git
-alias gap='git add .'
+# Repo-aware git: first arg may be another repo (subfolder or absolute path).
+# Runs there via git -C, no cd. `gpr molnios-install`, `gs ~/x main`.
+# Only a repo root other than the current one counts: `ga src`, `ga .` stay paths.
+# Replaces the Oh My Zsh git plugin's versions of these names.
+__grepo(){
+  [[ -n $1 && -d $1 ]] || return 1
+  local top; top=$(git -C "$1" rev-parse --show-toplevel 2>/dev/null) || return 1
+  [[ $top == ${1:A} && $top != $(git rev-parse --show-toplevel 2>/dev/null) ]]
+}
+# __gin 'sub cmd' [repo] args
+__gin(){
+  local -a cmd=(${=1}); shift
+  local dir=.
+  if __grepo "$1"; then dir=$1; shift; fi
+  git -C "$dir" $cmd "$@"
+}
+for spec in 'gbg:status' 'ga:add' 'gap:add .' 'gc:commit -v' 'gcmsg:commit -m' \
+    'gp:push -u' 'gpr:pull --rebase' 'gr:revert' 'gs:switch' 'grv:remote -v' \
+    'gra:remote add' 'grset:remote set-url' 'grrm:remote remove' 'grmv:remote rename'; do
+  unalias ${spec%%:*} 2>/dev/null
+  eval "${spec%%:*}(){ __gin '${spec#*:}' \"\$@\"; }"
+done
+unset spec
 alias gcl='git clone --depth=1 --filter=blob:none'
-alias gs='git switch'
 
-# Push the current branch to every remote at once (all mirrors).
-#   gpp                      push
-#   gpp --force-with-lease   extra flags go to every git push
-# Uncommitted changes: gum asks whether to commit them all first.
+# gpp [repo] [push flags]: push branch to every remote at once.
+# Dirty tree: gum offers commit-all first.
 unalias gpp 2>/dev/null
 gpp(){
-  local branch; branch=$(git branch --show-current 2>/dev/null)
-  [[ -n $branch ]] || { print -u2 "gpp: not on a branch of a git repository."; return 1; }
-  local -a remotes=(${(f)"$(git remote)"})
-  (( $#remotes )) || { print -u2 "gpp: this repository has no remotes."; return 1; }
-  if [[ -n $(git status --porcelain) ]];then
-    gum confirm "Uncommitted changes. Commit them all first?"
-    case $? in
-      0) local msg; msg=$(gum input --placeholder "Commit message")
-         [[ -n $msg ]] || return 1
-         git add -A && git commit -qm "$msg" || return 1 ;;
-      1) ;; # No: push only what is committed.
-      *) return 1 ;; # Esc or Ctrl+C.
-    esac
+  local d=.
+  if __grepo "$1"; then d=$1; shift; fi
+  local b; b=$(git -C "$d" branch --show-current 2>/dev/null)
+  [[ -n $b ]] || { print -u2 "gpp: not on a branch."; return 1; }
+  if [[ -n $(git -C "$d" status --porcelain) ]] && gum confirm "Commit all changes first?"; then
+    local m; m=$(gum input --placeholder "Commit message")
+    [[ -n $m ]] || return 1
+    git -C "$d" add -A && git -C "$d" commit -qm "$m" || return 1
   fi
-  # One git push per remote, all running at once. xargs fails if any push did.
-  print -l -- $remotes | xargs -P0 -I{} sh -c '
-    r=$1 b=$2; shift 2
-    if out=$(git push "$@" "$r" "$b" 2>&1); then
-      printf "\033[32m✓ %s\033[0m %s\n" "$r" "$(printf "%s\n" "$out" | tail -n1)"
+  git -C "$d" remote | xargs -P0 -I{} sh -c '
+    d=$1 r=$2 b=$3; shift 3
+    if out=$(git -C "$d" push "$@" "$r" "$b" 2>&1); then
+      echo "✓ $r: $(printf "%s\n" "$out" | tail -n1)"
     else
-      printf "\033[31m✗ %s\033[0m\n%s\n" "$r" "$out"; exit 1
-    fi' sh {} "$branch" "$@" || return 1
-  # New branch: track it on origin (else the first remote), like git push -u.
-  if ! git rev-parse -q --verify '@{u}' >/dev/null 2>&1;then
-    local up=$remotes[1]
-    (( $remotes[(Ie)origin] )) && up=origin
-    git branch -q -u "$up/$branch"
-  fi
+      printf "✗ %s\n%s\n" "$r" "$out"; exit 1
+    fi' sh "$d" {} "$b" "$@" || return 1
+  # New branch: track origin.
+  git -C "$d" rev-parse -q --verify '@{u}' >/dev/null 2>&1 || git -C "$d" branch -q -u "origin/$b" 2>/dev/null
 }
 
 # 6. ZSH highlight colors — Gruvbox theme. (requires 24-bit terminal)

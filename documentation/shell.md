@@ -103,7 +103,7 @@ On start a random Pokémon is printed (`pokemon-colorscripts -r`). Typing just a
 `proc` — process list; `Tab` marks several, Enter runs `kill -9` on the marked (or the selected) process.<br>
 `en` — browse environment variables.<br>
 `a` — browse aliases.<br>
-`gb` — browse git branches (view only, it does not check out). `gba` to include remote branches.
+`gb` — browse git branches (view only, it does not check out). `gba` to include remote branches. Both take a repo folder too (see Git).
 
 ---
 
@@ -167,29 +167,26 @@ Both tab-complete the template names.
 ---
 
 ### Git
-Both shells:<br>
-`g` — `git <args> --filter=blob:none --depth=1` (meant for `g clone <url>`).<br>
-`grv` — `git remote -v`.<br>
-`gpp` — push the current branch to **every** remote (all mirrors, e.g. GitHub, GitLab, Codeberg) at the same time, then show one line per remote: ✓ with git's summary, or ✗ with the error. With uncommitted changes it first asks (`gum`) whether to commit them all, and for a message; "No" pushes only what is committed. Extra flags go to every push: `gpp --force-with-lease`. A new branch gets `origin` (or the first remote) as its upstream. Pushes run in parallel, so SSH keys with a passphrase need `ssh-agent`.
+Same in both shells (ZSH replaces the Oh My Zsh `git` plugin's versions of these names; its other aliases, like `gst` or `gco`, stay).
 
-**Fish** defines the rest itself:<br>
+**Other repo without `cd`:** the first argument may be another repository, either a subfolder (`molnios-install`) or an absolute path (`/home/al1h3n/molnios-shared`). The command then runs there (`git -C`), and you stay where you are. Only a repository root other than the current one counts, so `ga src` or `ga .` are still plain paths. Works for every command below except `g` and `gcl`.<br>
+Examples: `gpr molnios-install`, `gs ~/repo/molnixos main`, `gcmsg molnios-shared "Fix"`.
+
 `gbg` — `git status`<br>
-`ga` — `git add`<br>
+`ga` / `gap` — `git add` / `git add .`<br>
 `gc` — `git commit -v` (opens editor)<br>
 `gcmsg` — `git commit -m` (inline text)<br>
-`gp` — `git push`<br>
+`gp` — `git push -u`<br>
+`gpr` — `git pull --rebase`<br>
 `gr` — `git revert`<br>
-`gra` / `grset` / `grrm` / `grmv` — `git remote` `add` / `set-url` / `remove` / `rename`.
+`gs` — `git switch` (the branch change is saved in the repo, not just this terminal)<br>
+`grv` — `git remote -v`<br>
+`gra` / `grset` / `grrm` / `grmv` — `git remote` `add` / `set-url` / `remove` / `rename`<br>
+`gb` / `gba` — browse local / all branches in fzf (also listed above)<br>
+`gpp` — push the current branch to **every** remote (all mirrors) at once; one line per remote, ✓ or ✗ with the error. Uncommitted changes: `gum` offers to commit them all first. Extra flags go to every push: `gpp --force-with-lease`. A new branch tracks `origin`. Parallel pushes: passphrase SSH keys need `ssh-agent`.
 
-**ZSH** gets them from the Oh My Zsh `git` plugin. Most match Fish (`ga`, `gc`, `gcmsg`, `gp`, `gra`, `grset`, `grrm`, `grmv`), but two differ:<br>
-`gr` — `git remote` (not revert; use `git revert`).<br>
-`gbg` — lists local branches whose upstream is gone (not status).<br>
-The plugin adds many more (`gst`, `gco`, `gl`...); see its docs.
-
-There are also **custom** ones.
-`gap` - `git add .`<br>
-`gcl` — `git clone --depth=1 --filter=blob:none`<br>
-`gs` — `git switch` (change branch to another one).
+`g` — `git <args> --filter=blob:none --depth=1` (meant for `g clone <url>`).<br>
+`gcl` — `git clone --depth=1 --filter=blob:none`
 
 ---
 

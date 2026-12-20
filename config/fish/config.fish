@@ -131,64 +131,57 @@ alias h3d="python $conf/hyprland/hypr3d-scenes.py"
 function g --wraps git
     git $argv --filter=blob:none --depth=1
 end
-alias gbg='git status'
-alias ga='git add'
-alias gc='git commit -v'
-alias gcmsg='git commit -m'
-alias gp='git push -u'
-alias gr='git revert'
-alias grv="git remote -v"
-alias gra='git remote add'
-alias grset='git remote set-url'
-alias grrm='git remote remove'
-alias grmv='git remote rename'
-
-alias gap='git add .'
+# Repo-aware git: first arg may be another repo (subfolder or absolute path).
+# Runs there via git -C, no cd. `gpr molnios-install`, `gs ~/x main`.
+# Only a repo root other than the current one counts: `ga src`, `ga .` stay paths.
+function __grepo
+    test -n "$argv[1]" -a -d "$argv[1]"; or return 1
+    set -l top (git -C $argv[1] rev-parse --show-toplevel 2>/dev/null); or return 1
+    test "$top" = (path resolve $argv[1]) -a "$top" != "$(git rev-parse --show-toplevel 2>/dev/null)"
+end
+# __gin 'sub cmd' [repo] args
+function __gin
+    set -l cmd (string split ' ' -- $argv[1])
+    set -l rest $argv[2..-1]
+    set -l dir .
+    if __grepo $rest[1]
+        set dir $rest[1]
+        set -e rest[1]
+    end
+    git -C $dir $cmd $rest
+end
+for spec in 'gbg:status' 'ga:add' 'gap:add .' 'gc:commit -v' 'gcmsg:commit -m' \
+        'gp:push -u' 'gpr:pull --rebase' 'gr:revert' 'gs:switch' 'grv:remote -v' \
+        'gra:remote add' 'grset:remote set-url' 'grrm:remote remove' 'grmv:remote rename'
+    set -l kv (string split -m1 : -- $spec)
+    eval "function $kv[1] --wraps 'git $kv[2]'; __gin '$kv[2]' \$argv; end"
+end
 alias gcl='git clone --depth=1 --filter=blob:none'
-alias gs='git switch'
 
-# Push the current branch to every remote at once (all mirrors).
-#   gpp                      push
-#   gpp --force-with-lease   extra flags go to every git push
-# Uncommitted changes: gum asks whether to commit them all first.
+# gpp [repo] [push flags]: push branch to every remote at once.
+# Dirty tree: gum offers commit-all first.
 function gpp --description "Push the current branch to every git remote"
-    set -l branch (git branch --show-current 2>/dev/null)
-    if test -z "$branch"
-        echo "gpp: not on a branch of a git repository." >&2
-        return 1
+    set -l d .
+    if __grepo $argv[1]
+        set d $argv[1]
+        set -e argv[1]
     end
-    set -l remotes (git remote)
-    if test (count $remotes) -eq 0
-        echo "gpp: this repository has no remotes." >&2
-        return 1
+    set -l b (git -C $d branch --show-current 2>/dev/null)
+    test -n "$b"; or begin; echo "gpp: not on a branch." >&2; return 1; end
+    if test -n "$(git -C $d status --porcelain)"; and gum confirm "Commit all changes first?"
+        set -l m (gum input --placeholder "Commit message")
+        test -n "$m"; or return 1
+        git -C $d add -A; and git -C $d commit -qm $m; or return 1
     end
-    if test -n "$(git status --porcelain)"
-        gum confirm "Uncommitted changes. Commit them all first?"
-        switch $status
-            case 0
-                set -l msg (gum input --placeholder "Commit message")
-                test -n "$msg"; or return 1
-                git add -A; and git commit -qm "$msg"; or return 1
-            case 1 # No: push only what is committed.
-            case '*' # Esc or Ctrl+C.
-                return 1
-        end
-    end
-    # One git push per remote, all running at once. xargs fails if any push did.
-    printf '%s\n' $remotes | xargs -P0 -I{} sh -c '
-        r=$1 b=$2; shift 2
-        if out=$(git push "$@" "$r" "$b" 2>&1); then
-            printf "\033[32m✓ %s\033[0m %s\n" "$r" "$(printf "%s\n" "$out" | tail -n1)"
+    git -C $d remote | xargs -P0 -I{} sh -c '
+        d=$1 r=$2 b=$3; shift 3
+        if out=$(git -C "$d" push "$@" "$r" "$b" 2>&1); then
+            echo "✓ $r: $(printf "%s\n" "$out" | tail -n1)"
         else
-            printf "\033[31m✗ %s\033[0m\n%s\n" "$r" "$out"; exit 1
-        fi' sh {} $branch $argv
-    or return 1
-    # New branch: track it on origin (else the first remote), like git push -u.
-    if not git rev-parse -q --verify '@{u}' >/dev/null 2>&1
-        set -l up $remotes[1]
-        contains origin $remotes; and set up origin
-        git branch -q -u $up/$branch
-    end
+            printf "✗ %s\n%s\n" "$r" "$out"; exit 1
+        fi' sh $d {} $b $argv; or return 1
+    # New branch: track origin.
+    git -C $d rev-parse -q --verify '@{u}' >/dev/null 2>&1; or git -C $d branch -q -u origin/$b 2>/dev/null
 end
 
 # Alias - OS-specific config.
@@ -422,12 +415,12 @@ function a --description "Browse aliases"
     alias | fzf
 end
 
-function gb --description "Browse git branches"
-    git branch | fzf
+function gb --description "Browse git branches ([repo])"
+    __gin branch $argv | fzf
 end
 
-function gba --description "Browse local and remote git branches"
-    git branch -a | fzf
+function gba --description "Browse local and remote git branches ([repo])"
+    __gin 'branch -a' $argv | fzf
 end
 
 # ==========================================================

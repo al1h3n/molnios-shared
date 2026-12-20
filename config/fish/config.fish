@@ -94,7 +94,8 @@ alias ki="kitty -1 -c $conf/kitty/kitty.conf"
 alias kitty="kitty -1 -c $conf/kitty/kitty.conf"
 alias yof="yofi -d -q --config-file $conf/yofi.config"
 alias ze="zellij -c $conf/zellij/config.kdl"
-alias mostwanted="history | string match -r '^\S+' | sort | uniq -c | sort -nr | head -n 10"
+# awk counts in one pass, so only the distinct commands get sorted.
+alias mostwanted="history | awk '{c[\$1]++} END {for (k in c) print c[k], k}' | sort -nr | head -n 10"
 function httpyac --wraps httpyac --description "Run an .http file, pretty-print the response body"
     command httpyac $argv --json -a | jq -r '.requests[0].response.body' | jq | bat --language=json
 end
@@ -105,12 +106,10 @@ function rr --description "rm-improved: safely remove files with confirmation"
         return 1
     end
 
-    read --prompt-str "Do you want to run rm -rf $argv [y/n]? " reply
-
-    if string match -qr '^[Yy]$' -- $reply
+    if gum confirm "Run doas rm -rf on: $argv?"
         s rm -rf $argv
     else
-        echo "\nCancelled."
+        echo "Cancelled."
     end
 end
 
@@ -147,6 +146,50 @@ alias grmv='git remote rename'
 alias gap='git add .'
 alias gcl='git clone --depth=1 --filter=blob:none'
 alias gs='git switch'
+
+# Push the current branch to every remote at once (all mirrors).
+#   gpp                      push
+#   gpp --force-with-lease   extra flags go to every git push
+# Uncommitted changes: gum asks whether to commit them all first.
+function gpp --description "Push the current branch to every git remote"
+    set -l branch (git branch --show-current 2>/dev/null)
+    if test -z "$branch"
+        echo "gpp: not on a branch of a git repository." >&2
+        return 1
+    end
+    set -l remotes (git remote)
+    if test (count $remotes) -eq 0
+        echo "gpp: this repository has no remotes." >&2
+        return 1
+    end
+    if test -n "$(git status --porcelain)"
+        gum confirm "Uncommitted changes. Commit them all first?"
+        switch $status
+            case 0
+                set -l msg (gum input --placeholder "Commit message")
+                test -n "$msg"; or return 1
+                git add -A; and git commit -qm "$msg"; or return 1
+            case 1 # No: push only what is committed.
+            case '*' # Esc or Ctrl+C.
+                return 1
+        end
+    end
+    # One git push per remote, all running at once. xargs fails if any push did.
+    printf '%s\n' $remotes | xargs -P0 -I{} sh -c '
+        r=$1 b=$2; shift 2
+        if out=$(git push "$@" "$r" "$b" 2>&1); then
+            printf "\033[32m✓ %s\033[0m %s\n" "$r" "$(printf "%s\n" "$out" | tail -n1)"
+        else
+            printf "\033[31m✗ %s\033[0m\n%s\n" "$r" "$out"; exit 1
+        fi' sh {} $branch $argv
+    or return 1
+    # New branch: track it on origin (else the first remote), like git push -u.
+    if not git rev-parse -q --verify '@{u}' >/dev/null 2>&1
+        set -l up $remotes[1]
+        contains origin $remotes; and set up origin
+        git branch -q -u $up/$branch
+    end
+end
 
 # Alias - OS-specific config.
 # ==========================================================
@@ -188,11 +231,13 @@ if test (uname) != Darwin
     alias cla="sh $scripts/vibe-launcher.sh -a claude"
     alias ope="sh $scripts/vibe-launcher.sh -a opencode"
 
+    # Logs keep their order (newest next to the prompt) instead of fzf's score sort.
     function journal --description "Browse systemd logs"
-        journalctl -xe | fzf
+        journalctl -xe | fzf --tac --no-sort
     end
+    # Header stays on top; Tab marks several processes, Enter kills them all.
     function proc --description "Browse and kill running processes"
-        ps aux | fzf --bind "enter:execute(kill -9 {2})+abort"
+        ps aux | fzf --header-lines=1 --multi --bind "enter:execute(kill -9 {+2})+abort"
     end
 
     alias am="wlogout -l $conf/wlogout/layout -C $conf/wlogout/wlogout.css -n"
@@ -266,38 +311,53 @@ if type -q nix
     #   ns        - list templates
     #   ns rust   - enter that shell
     #   nsc rust  - drop it in as ./shell.nix, nix_hook then auto-enters on cd
-    # find, not a glob: fish and zsh both hard-error on an unmatched wildcard,
-    # and ~/.config/shells is missing until home-manager has run once.
+    # A glob inside `set` gives an empty list when nothing matches (no error,
+    # unlike a glob anywhere else), and ~/.config/shells is missing until
+    # home-manager has run once. No find/sed/sort: works on macOS too.
     function __ns_list
-        find -L "$HOME/.config/shells" -maxdepth 1 -name '*.nix' -printf '%f\n' 2>/dev/null \
-            | string replace -r '\.nix$' '' | sort
+        set -l f $HOME/.config/shells/*.nix
+        test (count $f) -gt 0; and path basename -E $f
+    end
+
+    # Template picker with a preview.
+    function __ns_pick
+        set -l t (__ns_list)
+        if test (count $t) -eq 0
+            echo "No templates in $HOME/.config/shells." >&2
+            return 1
+        end
+        printf '%s\n' $t | fzf --height 40% --reverse --prompt 'nix shell> ' \
+            --preview "bat --color=always -p $HOME/.config/shells/{}.nix"
     end
 
     function ns --description "Enter a nix-shell template from ~/.config/shells"
         set -l d "$HOME/.config/shells"
-        if test -z "$argv[1]"
-            set -l t (__ns_list)
-            test -n "$t"; and printf '%s\n' $t; or echo "No templates in $d." >&2
-            return
+        set -l t $argv[1]
+        if test -z "$t"
+            set t (__ns_pick); or return 1
         end
-        if not test -f "$d/$argv[1].nix"
-            echo "No '$argv[1]' template in $d." >&2
+        if not test -f "$d/$t.nix"
+            echo "No '$t' template in $d." >&2
             return 1
         end
-        nix-shell "$d/$argv[1].nix"
+        nix-shell "$d/$t.nix"
     end
 
     function nsc --description "Copy a ~/.config/shells template in as ./shell.nix"
         set -l d "$HOME/.config/shells"
-        if not test -f "$d/$argv[1].nix"
-            echo "No '$argv[1]' template in $d." >&2
-            return 1
-        end
         if test -e shell.nix
             echo "shell.nix already exists here." >&2
             return 1
         end
-        cp "$d/$argv[1].nix" shell.nix; and echo "$argv[1].nix -> ./shell.nix"
+        set -l t $argv[1]
+        if test -z "$t"
+            set t (__ns_pick); or return 1
+        end
+        if not test -f "$d/$t.nix"
+            echo "No '$t' template in $d." >&2
+            return 1
+        end
+        cp "$d/$t.nix" shell.nix; and echo "$t.nix -> ./shell.nix"
     end
 
     complete -c ns -f -a "(__ns_list)"
@@ -337,17 +397,21 @@ function gtrack --description "Browse git-tracked files with fzf"
 end
 
 function hist --description "Search and execute command from history"
-    set cmd (history | fzf)
+    set cmd (history | fzf --scheme=history)
     and commandline -- $cmd
     and commandline -f execute
 end
 
-function txt --description "Find text in files using ripgrep and fzf"
-    rg -.Sng '!.git' -g '!node_modules' "$argv[1]" \
-        | fzf +i --ansi -d : \
-              --preview 'bat --color=always --style=numbers --highlight-line {2} {1}' \
-              --preview-window '~3,+{2}+3/2' \
-        | bat
+# ripgrep re-runs as you type (fzf only shows its results), so fzf never has
+# to filter one huge list. Enter opens the match in nvim on that line.
+function txt --description "Live text search in files (ripgrep + fzf)"
+    set -l rg "rg --column --line-number --no-heading --color=always --smart-case --hidden -g '!.git' -g '!node_modules'"
+    fzf --ansi --disabled --query "$argv" --delimiter : \
+        --bind "start:reload:$rg {q} || true" \
+        --bind "change:reload:sleep 0.1; $rg {q} || true" \
+        --preview 'bat --color=always --style=numbers --highlight-line {2} {1}' \
+        --preview-window '~3,+{2}+3/2' \
+        --bind 'enter:become(nvim {1} +{2})'
 end
 
 function en --description "Browse environment variables"
@@ -362,7 +426,7 @@ function gb --description "Browse git branches"
     git branch | fzf
 end
 
-function gb --description "Browse remote git branches"
+function gba --description "Browse local and remote git branches"
     git branch -a | fzf
 end
 
@@ -382,12 +446,12 @@ end
 function myip --description "Show public IP, location and ISP"
     set script (test -n "$WHEREAMI_SCRIPT"; and echo "$WHEREAMI_SCRIPT"; or echo "$scripts/whereami.sh")
 
-    # Export variables from the script.
-    for line in (sh $script --export | string split \n)
-        set kv (string split '=' $line)
-        set -gx $kv[1] $kv[2]
+    # The script prints shell-quoted KEY=value lines (printf %q); fish reads
+    # that quoting too. Function-scoped: nothing is left in the environment.
+    set -l lines (sh $script --export); or return 1
+    for line in $lines
+        eval (string replace -r '^(WHEREAMI_\w+)=' 'set -f $1 ' -- $line)
     end
-    or return 1
 
     set location $WHEREAMI_CITY
     if test -n "$WHEREAMI_REGION" -a "$WHEREAMI_REGION" != "$WHEREAMI_CITY"

@@ -110,7 +110,8 @@ alias kitty="kitty -1 -c $conf/kitty/kitty.conf"
 alias yof="yofi -d -q --config-file $conf/yofi.config"
 alias wez="wezterm --config-file $conf/wezterm/wezterm.lua"
 alias ze="zellij -c $conf/zellij/config.kdl"
-alias mostwanted="fc -ln 1 | awk '{print \$1}' | sort | uniq -c | sort -nr | head -n 15"
+# awk counts in one pass, so only the distinct commands get sorted.
+alias mostwanted="fc -ln 1 | awk '{c[\$1]++} END {for (k in c) print c[k], k}' | sort -nr | head -n 15"
 httpyac(){ command httpyac "$@" --json -a | jq -r '.requests[0].response.body' | jq | bat --language=json; }
 
 rr(){ # rm-improved
@@ -120,15 +121,11 @@ rr(){ # rm-improved
     return 1
   fi
 
-  # 2. Prompt the user.
-  # "$*" shows the list of files you are about to delete
-  read "reply?Do you want to run rm -rf $* [y/n]? "
-
-  # 3. Check if the answer is 'y' or 'Y'
-  if [[ "$reply" =~ ^[Yy]$ ]];then
-    s rm -rf $@
+  # 2. Ask; "$*" shows the list of files you are about to delete.
+  if gum confirm "Run doas rm -rf on: $*?";then
+    s rm -rf "$@"
   else
-    echo "\nCancelled."
+    echo "Cancelled."
   fi
 }
 
@@ -140,29 +137,35 @@ if exists nix;then
   #   ns        - list templates
   #   ns rust   - enter that shell
   #   nsc rust  - drop it in as ./shell.nix, nix_hook then auto-enters on cd
-  # find, not a glob: zsh and fish both hard-error on an unmatched wildcard,
-  # and ~/.config/shells is missing until home-manager has run once.
+  # (N) makes the glob empty instead of an error when nothing matches
+  # (~/.config/shells is missing until home-manager has run once); :t:r keeps
+  # the bare name. No find/sed/sort: works on macOS too.
   __ns_list(){
-    find -L "$HOME/.config/shells" -maxdepth 1 -name '*.nix' -printf '%f\n' 2>/dev/null \
-      | sed 's/\.nix$//' | sort
+    local -a f=($HOME/.config/shells/*.nix(N:t:r))
+    (( $#f )) && print -l -- $f
+  }
+
+  # Template picker with a preview.
+  __ns_pick(){
+    local t; t=$(__ns_list)
+    [[ -n $t ]] || { echo "No templates in $HOME/.config/shells." >&2; return 1; }
+    print -r -- "$t" | fzf --height 40% --reverse --prompt 'nix shell> ' \
+      --preview "bat --color=always -p $HOME/.config/shells/{}.nix"
   }
 
   ns(){
-    local d="$HOME/.config/shells"
-    if [ -z "$1" ];then
-      local t="$(__ns_list)"
-      [ -n "$t" ] && echo "$t" || echo "No templates in $d." >&2
-      return
-    fi
-    [ -f "$d/$1.nix" ] || { echo "No '$1' template in $d." >&2; return 1; }
-    nix-shell "$d/$1.nix"
+    local d="$HOME/.config/shells" t="$1"
+    [[ -n $t ]] || t=$(__ns_pick) || return 1
+    [ -f "$d/$t.nix" ] || { echo "No '$t' template in $d." >&2; return 1; }
+    nix-shell "$d/$t.nix"
   }
 
   nsc(){
-    local d="$HOME/.config/shells"
-    [ -f "$d/$1.nix" ] || { echo "No '$1' template in $d." >&2; return 1; }
+    local d="$HOME/.config/shells" t="$1"
     [ -e shell.nix ] && { echo "shell.nix already exists here." >&2; return 1; }
-    cp "$d/$1.nix" shell.nix && echo "$1.nix -> ./shell.nix"
+    [[ -n $t ]] || t=$(__ns_pick) || return 1
+    [ -f "$d/$t.nix" ] || { echo "No '$t' template in $d." >&2; return 1; }
+    cp "$d/$t.nix" shell.nix && echo "$t.nix -> ./shell.nix"
   }
 
   compdef '_values shell $(__ns_list)' ns nsc
@@ -186,8 +189,8 @@ if [ -f /etc/arch-release ];then
   alias pu="yay --noconfirm" # Can be changed to paru or just pacman.
 fi
 
-# Related to hyprconfig.
-if [ "$(uname)" != "Darwin" ];then
+# Related to hyprconfig. $OSTYPE, not $(uname): no extra process at startup.
+if [[ $OSTYPE != darwin* ]];then
   alias po="poweroff"
   alias wifi="nmcli radio wifi"
   alias blue="bluetoothctl power"
@@ -215,8 +218,10 @@ if [ "$(uname)" != "Darwin" ];then
   alias cla="sh $scripts/vibe-launcher.sh -a claude"
   alias ope="sh $scripts/vibe-launcher.sh -a opencode"
 
-  alias journal="journalctl -xe | fzf --ghost 'These are logs of currently running services'"
-  alias proc="ps aux | fzf --ghost 'These are running processes on your PC' --bind 'enter:execute(kill -9 {2})+abort'"
+  # Logs keep their order (newest next to the prompt) instead of fzf's score sort.
+  alias journal="journalctl -xe | fzf --tac --no-sort --ghost 'These are logs of currently running services'"
+  # Header stays on top; Tab marks several processes, Enter kills them all.
+  alias proc="ps aux | fzf --header-lines=1 --multi --ghost 'These are running processes on your PC' --bind 'enter:execute(kill -9 {+2})+abort'"
 
   alias am="wlogout -l $conf/wlogout/layout -C $conf/wlogout/wlogout.css -n"
 
@@ -294,19 +299,29 @@ alias e="superfile -c $conf/superfile.toml"
 
 fbat(){
   local file
-  file=$(fd -HLE .git . | fzf --ghost "Enter a file path" --preview 'if [ -d {} ]; then eza -TL 2 {}; else bat --style=numbers,changes --color=always --line-range :300 {}') && bat --style=numbers,changes --color=always "$file"
+  file=$(fd -HLE .git . | fzf --ghost "Enter a file path" --preview 'if [ -d {} ]; then eza -TL 2 {}; else bat --style=numbers,changes --color=always --line-range :300 {}; fi') && bat --style=numbers,changes --color=always "$file"
 }
 
 gtrack(){
   git ls-files | fzf --ghost "These are tracked files by git" --preview 'bat --color=always --style=numbers {}'
 }
 
+# fc -rln 1: the whole history, newest first, without numbers (plain
+# `history` shows only the last 16 entries).
 hist(){
-  eval "$(history | fzf --ghost "Search your history" | sed 's/^ *[0-9]* *//')"
+  eval "$(fc -rln 1 | fzf --scheme=history --ghost "Search your history")"
 }
 
+# ripgrep re-runs as you type (fzf only shows its results), so fzf never has
+# to filter one huge list. Enter opens the match in nvim on that line.
 txt() {
-  rg -.Sng '!.git' -g '!node_modules' "$1" | fzf +i --ghost "Type context of desired file" --ansi -d : --preview 'bat --color=always --style=numbers --highlight-line {2} {1}' --preview-window '~3,+{2}+3/2' | bat
+  local rg="rg --column --line-number --no-heading --color=always --smart-case --hidden -g '!.git' -g '!node_modules'"
+  fzf --ansi --disabled --query "$*" --delimiter : --ghost "Type text to search for" \
+    --bind "start:reload:$rg {q} || true" \
+    --bind "change:reload:sleep 0.1; $rg {q} || true" \
+    --preview 'bat --color=always --style=numbers --highlight-line {2} {1}' \
+    --preview-window '~3,+{2}+3/2' \
+    --bind 'enter:become(nvim {1} +{2})'
 }
 
 we() {
@@ -499,6 +514,42 @@ alias gap='git add .'
 alias gcl='git clone --depth=1 --filter=blob:none'
 alias gs='git switch'
 
+# Push the current branch to every remote at once (all mirrors).
+#   gpp                      push
+#   gpp --force-with-lease   extra flags go to every git push
+# Uncommitted changes: gum asks whether to commit them all first.
+unalias gpp 2>/dev/null
+gpp(){
+  local branch; branch=$(git branch --show-current 2>/dev/null)
+  [[ -n $branch ]] || { print -u2 "gpp: not on a branch of a git repository."; return 1; }
+  local -a remotes=(${(f)"$(git remote)"})
+  (( $#remotes )) || { print -u2 "gpp: this repository has no remotes."; return 1; }
+  if [[ -n $(git status --porcelain) ]];then
+    gum confirm "Uncommitted changes. Commit them all first?"
+    case $? in
+      0) local msg; msg=$(gum input --placeholder "Commit message")
+         [[ -n $msg ]] || return 1
+         git add -A && git commit -qm "$msg" || return 1 ;;
+      1) ;; # No: push only what is committed.
+      *) return 1 ;; # Esc or Ctrl+C.
+    esac
+  fi
+  # One git push per remote, all running at once. xargs fails if any push did.
+  print -l -- $remotes | xargs -P0 -I{} sh -c '
+    r=$1 b=$2; shift 2
+    if out=$(git push "$@" "$r" "$b" 2>&1); then
+      printf "\033[32m✓ %s\033[0m %s\n" "$r" "$(printf "%s\n" "$out" | tail -n1)"
+    else
+      printf "\033[31m✗ %s\033[0m\n%s\n" "$r" "$out"; exit 1
+    fi' sh {} "$branch" "$@" || return 1
+  # New branch: track it on origin (else the first remote), like git push -u.
+  if ! git rev-parse -q --verify '@{u}' >/dev/null 2>&1;then
+    local up=$remotes[1]
+    (( $remotes[(Ie)origin] )) && up=origin
+    git branch -q -u "$up/$branch"
+  fi
+}
+
 # 6. ZSH highlight colors — Gruvbox theme. (requires 24-bit terminal)
 typeset -A ZSH_HIGHLIGHT_STYLES
 ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#fb4934,bold'        # bright red   — not found
@@ -568,7 +619,7 @@ zle -N clear-screen-and-scrollback
 bindkey '^Xl' clear-screen-and-scrollback
 
 # Copy text.
-if [[ "$(uname)" = "Darwin" ]]; then
+if [[ $OSTYPE == darwin* ]]; then
   clipboard_cmd=pbcopy
 else
   clipboard_cmd=wl-copy

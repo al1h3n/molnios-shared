@@ -69,7 +69,7 @@ On start a random Pokémon is printed (`pokemon-colorscripts -r`). Typing just a
 `re` — `reboot`.<br>
 `sl` — `sleep`.<br>
 `ln` — `ln -sfn` (always symlink, overwrite, no dereference). `lh` shows `ln --help`.<br>
-`rr` — **rm-improved**: asks `[y/n]`, then runs `doas rm -rf` on all given files (**as root**, no trash).<br>
+`rr` — **rm-improved**: asks for confirmation (`gum confirm`), then runs `doas rm -rf` on all given files (**as root**, no trash).<br>
 `nt` / `nts` — `notify-send` / transient notification (`-h int:transient:1`).<br>
 `we` — weather via [wttr.in](https://github.com/chubin/wttr.in): `we London`, or no argument for your location.<br>
 `myip` — public IP, location, coordinates and ISP (`scripts/whereami.sh`).<br>
@@ -97,10 +97,10 @@ On start a random Pokémon is printed (`pokemon-colorscripts -r`). Typing just a
 ### `fzf` related (dynamic lists)
 `fbat` — fuzzy find a file (hidden ones included) and show it with bat.<br>
 `gtrack` — browse git-tracked files with preview.<br>
-`hist` — fuzzy search history and run the pick (Fish puts it on the prompt and runs it; ZSH `eval`s it).<br>
-`txt` — fuzzy find text inside files (ripgrep + fzf; **VERY LAGGY**).<br>
-`journal` — browse `journalctl -xe`.<br>
-`proc` — process list; Enter runs `kill -9` on the selected process.<br>
+`hist` — fuzzy search the whole history, newest first, and run the pick (Fish puts it on the prompt and runs it; ZSH `eval`s it).<br>
+`txt` — live text search inside files: ripgrep runs again as you type, so only its matches reach fzf. `txt word` starts with a query. Enter opens the match in nvim on that line. Hidden files are searched; `.git` and `node_modules` are skipped.<br>
+`journal` — browse `journalctl -xe`, in log order (newest next to the prompt).<br>
+`proc` — process list; `Tab` marks several, Enter runs `kill -9` on the marked (or the selected) process.<br>
 `en` — browse environment variables.<br>
 `a` — browse aliases.<br>
 `gb` — browse git branches (view only, it does not check out). `gba` to include remote branches.
@@ -160,8 +160,8 @@ ZSH also loads the Oh My Zsh `archlinux` plugin aliases on Arch.
 ### nix specific (only when `nix` is installed)
 `ni` — `nix-shell -p`.<br>
 `nic` — `doas nix-collect-garbage -d` (delete old generations).<br>
-`ns` — list the per-language dev shells in `~/.config/shells` (molnixos: `modules/home/apps/shells.nix`). With an argument, enters that one: `ns rust`. Throwaway: nothing is written to the project, and leaving the shell ends it.<br>
-`nsc` — copies a template in as `./shell.nix`: `nsc rust`. Persistent and project-local, so the nix hook (below) auto-enters it on every `cd` into that directory. Refuses to overwrite an existing `shell.nix`.<br>
+`ns` — pick one of the per-language dev shells in `~/.config/shells` (molnixos: `modules/home/apps/shells.nix`) with fzf (preview shows the file), and enter it. With an argument, enters that one directly: `ns rust`. Throwaway: nothing is written to the project, and leaving the shell ends it.<br>
+`nsc` — copies a template in as `./shell.nix`: `nsc rust`, or `nsc` alone for the fzf picker. Persistent and project-local, so the nix hook (below) auto-enters it on every `cd` into that directory. Refuses to overwrite an existing `shell.nix`.<br>
 Both tab-complete the template names.
 
 ---
@@ -169,7 +169,8 @@ Both tab-complete the template names.
 ### Git
 Both shells:<br>
 `g` — `git <args> --filter=blob:none --depth=1` (meant for `g clone <url>`).<br>
-`grv` — `git remote -v`.
+`grv` — `git remote -v`.<br>
+`gpp` — push the current branch to **every** remote (all mirrors, e.g. GitHub, GitLab, Codeberg) at the same time, then show one line per remote: ✓ with git's summary, or ✗ with the error. With uncommitted changes it first asks (`gum`) whether to commit them all, and for a message; "No" pushes only what is committed. Extra flags go to every push: `gpp --force-with-lease`. A new branch gets `origin` (or the first remote) as its upstream. Pushes run in parallel, so SSH keys with a passphrase need `ssh-agent`.
 
 **Fish** defines the rest itself:<br>
 `gbg` — `git status`<br>

@@ -1,139 +1,123 @@
 #!/usr/bin/env bash
 #
-# Adjust default device volume
+# Connect to a Wi-Fi network
 #
 # Dependencies:
-#   - libpulse (pactl)
+#   - networkmanager (nmcli)
+#   - fzf
 #   - libnotify (notify-send)
 #
 # Author:  Jesse Mirabel <sejjymvm@gmail.com>
-# Date: September 07, 2025
+# Date:    August 11, 2025
 # License: MIT
-
-VALUE=2
-MIN=0
-MAX=100
 
 print_help() {
 	local script=${0##*/}
 
 	cat <<-EOF
-		$script: $script <device> <option> [value]
-		    Adjust default device volume
-
-		    Devices:
-		      input     Use @DEFAULT_SOURCE@
-		      output    Use @DEFAULT_SINK@
+		$script: $script <option>
+		    Connect to a Wi-Fi network
 
 		    Options:
-		      mute      Toggle mute status
-		      up        Increase volume by [value] (default: $VALUE)
-		      down      Decrease volume by [value] (default: $VALUE)
+		      off       Turn Wi-Fi off
+		      on        Turn Wi-Fi on
+		      menu      Turn Wi-Fi on and launch the Wi-Fi menu
 	EOF
 }
 
 get_status() {
-	local muted
-	muted=$(pactl "get-${DEVICE_TYPE}-mute" "$DEVICE_NAME" | awk '{print $2}')
-
-	case $muted in
-		yes) printf "muted" ;;
-		no)  printf "unmuted" ;;
-	esac
+	nmcli radio wifi
 }
 
-get_volume() {
-	pactl "get-${DEVICE_TYPE}-volume" "$DEVICE_NAME" | awk '{print $5}' |
-		tr -d "%"
+turn_off() {
+	local status
+	status=$(get_status)
+
+	[[ $status == disabled ]] && return 0
+
+	nmcli radio wifi off
+
+	notify-send "Wi-Fi Off" --icon "network-wireless-off" \
+		--hint "string:x-canonical-private-synchronous:network"
 }
 
-get_icon() {
-	local status=$1
-	local volume=$2
+turn_on() {
+	local status
+	status=$(get_status)
 
 	case $status in
-		muted)
-			printf "%s-muted" "$DEVICE_ICON"
-			;;
-		unmuted)
-			if ((volume < MAX * 33 / 100)); then
-				printf "%s-low" "$DEVICE_ICON"
-			elif ((volume < MAX * 66 / 100)); then
-				printf "%s-medium" "$DEVICE_ICON"
-			else
-				printf "%s-high" "$DEVICE_ICON"
-			fi
-			;;
+		enabled)  return 0 ;;
+		disabled) nmcli radio wifi on ;;
 	esac
+
+	notify-send "Wi-Fi On" --icon "network-wireless-on" \
+		--hint "string:x-canonical-private-synchronous:network"
 }
 
-set_volume() {
-	local volume=$1
-
-	((volume < MIN)) && volume=$MIN
-	((volume > MAX)) && volume=$MAX
-
-	pactl "set-${DEVICE_TYPE}-volume" "$DEVICE_NAME" "${volume}%"
-
-	local status icon
-	status=$(get_status)
-	icon=$(get_icon "$status" "$volume")
-
-	notify-send "${device^}: ${volume}%" --icon "$icon" \
-		--hint "int:value:${volume}" \
-		--hint "string:x-canonical-private-synchronous:volume"
+scan_off() {
+	kill "$PID"
+	wait "$PID"
 }
 
-main() {
-	local device=$1
-	local option=$2
-	local value=${3:-$VALUE}
+scan_on() {
+	while true; do
+		nmcli device wifi rescan
+		sleep 10
+	done &
+	PID=$!
+}
 
-	if ! [[ $value =~ ^[1-9][0-9]*$ ]]; then
-		printf "%s: value must be an integer greater than 0\n" "${0##*/}" >&2
+launch_menu() {
+	local list="nmcli device wifi list --rescan no"
+
+	local opts=(
+		--bind="start,every(2):reload-sync($list)"
+		--border-label=" Wi-Fi Networks "
+		--border="sharp"
+		--cycle
+		--ghost="Search"
+		--header-lines=1
+		--highlight-line
+		--info="inline-right"
+		--reverse
+	)
+
+	local bssid
+	bssid=$(fzf "${opts[@]}" | awk '{print $1}')
+
+	[[ -z $bssid ]] && return 1
+
+	if [[ $bssid == '*' ]]; then
+		notify-send "Wi-Fi" "Already connected to this network" \
+			--icon "package-install"
+		return 0
+	fi
+
+	printf "Connecting...\n"
+
+	if ! nmcli --ask device wifi connect "$bssid"; then
+		notify-send "Wi-Fi" "Failed to connect" --icon "package-purge"
 		return 1
 	fi
 
-	case $device in
-		input)
-			DEVICE_TYPE="source"
-			DEVICE_NAME="@DEFAULT_SOURCE@"
-			DEVICE_ICON="mic-volume"
-			;;
-		output)
-			DEVICE_TYPE="sink"
-			DEVICE_NAME="@DEFAULT_SINK@"
-			DEVICE_ICON="audio-volume"
-			;;
-		*)
-			print_help >&2
-			return 1
-			;;
-	esac
+	notify-send "Wi-Fi" "Successfully connected" --icon "package-install"
+}
+
+main() {
+	local option=$1
 
 	case $option in
-		mute)
-			pactl "set-${DEVICE_TYPE}-mute" "$DEVICE_NAME" toggle
-
-			local status volume icon
-			status=$(get_status)
-			volume=$(get_volume)
-			icon=$(get_icon "$status" "$volume")
-
-			notify-send "${device^}: ${status^}" --icon "$icon" \
-				--hint "string:x-canonical-private-synchronous:volume"
+		off)
+			turn_off
 			;;
-		up)
-			local volume
-			volume=$(get_volume)
-
-			set_volume $((volume + value))
+		on)
+			turn_on
 			;;
-		down)
-			local volume
-			volume=$(get_volume)
-
-			set_volume $((volume - value))
+		menu)
+			turn_on
+			trap scan_off EXIT
+			scan_on
+			launch_menu
 			;;
 		*)
 			print_help >&2

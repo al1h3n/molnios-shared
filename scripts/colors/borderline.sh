@@ -39,26 +39,27 @@ while getopts "r:c" opt;do
   esac
 done
 
-# 0. Dependencies.
-for cmd in grep cut xargs file magick hyprctl kitty ffmpeg;do
-    if ! command -v $cmd &> /dev/null;then
-        nerr Borderline "Missing dependency: $cmd"
-        exit 1
-    fi
-done
+# 0. Dependencies (compositor CLIs: only for the ones running, see 1).
+need(){
+    for cmd in "$@";do
+        command -v "$cmd" &>/dev/null || { nerr Borderline "Missing dependency: $cmd"; exit 1; }
+    done
+}
+need grep cut xargs file magick ffmpeg
 
-# 1. Detect running compositors.
+# 1. Detect running compositors: Hyprland, niri, or both.
 HYPRLAND_RUNNING=false
 NIRI_RUNNING=false
 
-if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ] && command -v hyprctl &>/dev/null; then
+if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
+    need hyprctl
     hyprctl version &>/dev/null && HYPRLAND_RUNNING=true
 fi
 
-# Niri socket lives at $XDG_RUNTIME_DIR/niri/socket.
-# niri msg will exit non-zero if socket is absent.
-if command -v niri &>/dev/null && niri msg version &>/dev/null 2>&1; then
-    NIRI_RUNNING=true
+# niri sets NIRI_SOCKET for its children; msg fails without a live socket.
+if [ -n "$NIRI_SOCKET" ] || [ "$XDG_CURRENT_DESKTOP" = niri ]; then
+    need niri
+    niri msg version &>/dev/null && NIRI_RUNNING=true
 fi
 
 if ! $HYPRLAND_RUNNING && ! $NIRI_RUNNING; then
@@ -206,6 +207,7 @@ if [ ${#sockets[@]} -eq 0 ]; then
 fi
 
 # Apply to all found Kitty instances
+need kitty
 for socket in "${sockets[@]}"; do
     if [ -S "$socket" ]; then
         # Point set-colors to temp file. No leading @: these are real

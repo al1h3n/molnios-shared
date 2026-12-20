@@ -63,13 +63,23 @@ window-rule {
 window-rule {
     match app-id="^Rofi$"
     open-floating true
-    geometry-corner-radius 12
+    geometry-corner-radius 20 // niri-rofi.sh scales rofi's radius to match.
     clip-to-geometry true
     focus-ring { off; }
     border { off; }
     background-effect {
         blur true
         xray false
+    }
+}
+
+// 64Gram's menus carry transparent shadow margins, so popup blur filled a rectangle.
+window-rule {
+    match app-id=r#"^io\.github\.tdesktop_x64\.TDesktop$"#
+    popups {
+        background-effect {
+            blur false
+        }
     }
 }
 

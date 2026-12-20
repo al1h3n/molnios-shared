@@ -14,5 +14,7 @@ spawn-sh-at-startup "~/.local/share/molnios/scripts/colors/borderline.sh"
 // Clipboard Managers
 spawn-sh-at-startup "wl-paste --type text --watch cliphist store"
 spawn-sh-at-startup "wl-paste --type image --watch cliphist store"
-spawn-sh-at-startup "wl-clip-persist --clipboard regular"
+// Skips image copies: reading every image type an app offers (Qt encodes each) froze 64Gram for ~4s.
+// cliphist still keeps images.
+spawn-sh-at-startup "wl-clip-persist --clipboard regular --all-mime-type-regex '(?i)^(?!image/).+'"
 spawn-sh-at-startup "faillock --reset"

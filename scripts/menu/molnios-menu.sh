@@ -115,7 +115,7 @@ shell_show_input() {
 # 5. rofi backend.
 _rofi_command() {
     if [[ -n "${NIRI_SOCKET:-}" && -n "${DISPLAY:-}" ]];then
-        env -u WAYLAND_DISPLAY rofi -normal-window "$@"
+        "$MOLNIOS_DIR/scripts/rofi/niri-rofi.sh" "$@"
     else
         rofi "$@"
     fi

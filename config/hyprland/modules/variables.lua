@@ -45,7 +45,7 @@ _G.task_manager = terminal .. "btop"
 _G.clipman = "bash " .. scripts .. "clipboard-images.sh"
 _G.cliptext = "wl-paste --type text --watch cliphist store"
 _G.clipmage = "wl-paste --type image --watch cliphist store"
-_G.clipsave = "wl-clip-persist --clipboard regular"
+_G.clipsave = "wl-clip-persist --clipboard regular --all-mime-type-regex '(?i)^(?!image/).+'" -- Skips images: Qt apps froze encoding every type.
 
 _G.screenshot = [[sh -c 'grim -g "$(slurp -b 000000CC -s FFFFFF00 -c 00FF00 -w 0)" - | tee $(xdg-user-dir PICTURES)/Screenshots/screenshot_$(date +%Y-%m-%d_%H:%M:%S).png | wl-copy']]
 _G.screenshot_clip = [[sh -c 'grim -g "$(slurp -b 000000CC -s FFFFFF00 -c 00FF00 -w 0)" - | satty -c $MOLNIOS_DIR/config/satty.toml --filename - -o ~/Screenshots/screenshot_$(date +%Y-%m-%d_%H:%M:%S).png --save-after-copy']]

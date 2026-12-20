@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Open Terminal Here</name>
+	<submenu></submenu>
+	<unique-id>1797748375324438-1</unique-id>
+	<command>exo-open --working-directory %f --launch TerminalEmulator</command>
+	<description>Open a terminal in this folder</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+</action>
+<action>
+	<icon>edit-copy</icon>
+	<name>Copy Full Path</name>
+	<submenu></submenu>
+	<unique-id>1797748375324438-2</unique-id>
+	<command>sh -c &apos;if [ -n &quot;$WAYLAND_DISPLAY&quot; ]; then wl-copy -- &quot;$*&quot;; else echo -n &quot;$*&quot; | xclip -selection clipboard; fi&apos; _ %F</command>
+	<description>Copy the absolute path of the selection to the clipboard</description>
+	<range></range>
+	<patterns>*</patterns>
+	<directories/>
+	<audio-files/>
+	<image-files/>
+	<other-files/>
+	<text-files/>
+	<video-files/>
+</action>
+</actions>

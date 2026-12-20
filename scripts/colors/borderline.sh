@@ -146,7 +146,10 @@ fi
 # Lines must exist in the config already; borderline will not insert them.
 # Niri doesn't support dynamic border animations.
 if $NIRI_RUNNING; then
-    NIRI_CONFIG="${NIRI_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl}"
+    # The file niri loads: $NIRI_CONFIG, else config.kdl (older copies: niri.kdl).
+    _niri_dir="${XDG_CONFIG_HOME:-$HOME/.config}/niri"
+    [ -f "$_niri_dir/config.kdl" ] && _niri_default="$_niri_dir/config.kdl" || _niri_default="$_niri_dir/niri.kdl"
+    NIRI_CONFIG="${NIRI_CONFIG:-$_niri_default}"
     NIRI_CONFIG_DIR=$(dirname "$NIRI_CONFIG")
     NIRI_FOCUS_RING_CONFIG=""
     for candidate in "$NIRI_CONFIG" "$NIRI_CONFIG_DIR"/modules/*.kdl;do

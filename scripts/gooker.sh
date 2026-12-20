@@ -1003,6 +1003,14 @@ main() {
         disown
     fi
 
+    # A path argument starts there. Inside a repo (that path or the current
+    # folder), open it right away; Back leads to the main menu.
+    if [[ -n $1 ]]; then cd "$1" || exit 1; fi
+    local top
+    if top=$(git rev-parse --show-toplevel 2>/dev/null); then
+        manage_repo "$top"
+    fi
+
     # Enter Main Menu Loop
     main_menu
 }
@@ -1019,7 +1027,7 @@ if [[ $# -gt 0 ]]; then
         clone)          shift; clone "$@" ;;
         remove)         shift; remove "$@" ;;
         upload)         shift; upload "$@" ;;
-        *)              repo "$@" ;;
+        *)              if [[ -d $1 ]]; then main "$1"; else repo "$@"; fi ;;
     esac
     exit $?
 fi

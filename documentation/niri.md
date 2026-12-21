@@ -28,7 +28,7 @@
 `Main + Shift + Q/W/E/R/T` - terminal multiplexer [zellij](https://github.com/zellij-org/zellij), toggle **tabbed** column display, yazi, reload wallpaper, freeze a wayland game.<br>
 `Main + Shift + A/S/D/F; G/C` - move window/column to specified location (left column, up window, down window, right column). Gamemode, MPV player. <br>
 `Main + Shift + Z/X/C/V/B` - open Coding app/Spotify/MPV/bluetooth/network manager.<br>
-`Main + Ctrl + F1/2/3/4/5/6/7/8/9` - show volume level, time, date, brighness value, GPU/CPU/RAM/Disk load, temperature.
+`Main + Ctrl + F1~F10` - show battery, volume level, time, date, brighness value, GPU/CPU/RAM/Disk load, temperature.
 
 ## Other keybinds
 `Main + grave` - editor (nvim).

@@ -31,6 +31,7 @@ _G.switcher = "snappy-switcher --mod alt" -- Works only on hyprland.
 _G.switcherdaemon = "snappy-switcher --daemon -c " .. conf .. "snappy.ini"
 
 local mon = shell .. scripts .. "monitor/"
+_G.battery = mon .. "battery.sh"
 _G.gpu = mon .. "gpu.sh"
 _G.temp = mon .. "temp.sh"
 _G.disk = mon .. "disk.sh"

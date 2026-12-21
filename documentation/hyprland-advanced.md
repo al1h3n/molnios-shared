@@ -26,7 +26,7 @@
 `Super + Shift + A/S/D/F; G/H` - move window to specified location (left, up, down, right). Open wallpaper *engine*, gamemode. <br>
 `Super + Shift + Z/X/C/V/B` - open Coding app/Spotify/MPV/bluetooth/network manager.<br>
 `Super + Shift + F1/2/3/4/5/6` - **volume** up/down/mute, mute microphone, turn **brightness** up/down.<br>
-`Super + Ctrl + F1/2/3/4/5/6/7/8/9` - show volume level, time, date, brighness value, GPU/CPU/RAM/Disk load, temperature.
+`Super + Ctrl + F1~F10` - show battery, volume level, time, date, brighness value, GPU/CPU/RAM/Disk load, temperature.
 
 `Super + Alt + Q` - **do not stretch window**.<br>
 `Super + Alt + Z/X` - open eyedropper, open eyedropper history.

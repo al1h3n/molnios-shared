@@ -102,16 +102,18 @@
 `Super + Shift + F6` → Brightness down.<br>
 
 #### Audio & system status
-`Super + Ctrl + F1` → Show volume level.<br>
-`Super + Ctrl + F2` → Show current time.<br>
-`Super + Ctrl + F3` → Show current date.<br>
+`Super + Ctrl + F1` → Show battery (or "No battery" on PCs).<br>
+`Super + Ctrl + F2` → Show volume level.<br>
+`Super + Ctrl + F3` → Show current time.<br>
+`Super + Ctrl + F4` → Show current date.<br>
 
 #### Hardware monitoring
-`Super + Ctrl + F4` → Show brightness value.<br>
-`Super + Ctrl + F5` → Show GPU usage.<br>
-`Super + Ctrl + F6` → Show CPU usage.<br>
-`Super + Ctrl + F7` → Show RAM usage.<br>
-`Super + Ctrl + F8` → Show temperature.<br>
+`Super + Ctrl + F5` → Show brightness value.<br>
+`Super + Ctrl + F6` → Show GPU usage.<br>
+`Super + Ctrl + F7` → Show CPU usage.<br>
+`Super + Ctrl + F8` → Show RAM usage.<br>
+`Super + Ctrl + F9` → Show disk usage.<br>
+`Super + Ctrl + F10` → Show temperature.<br>
 
 #### Window - extra
 `Super + Alt + Q` - Do not stretch window (pseudo / no resize behavior).<br>

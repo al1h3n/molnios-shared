@@ -2,5 +2,5 @@
 
 `Main + plus/minus` - change scale of application (related to `kitty` configuration.)<md>
 
-#### LazyVim note
-To add **LSP** clients to `LazyVim`, you should add specified packages to your system and add `lang.x` in `:LazyExtras`.
+#### LazyVim LSPs
+molnixos `dev` profile (`lsp` app) turns on LazyExtras `lang.nix/python/rust/go/clangd` + bashls, with the same servers as VSCodium (`modules/home/apps/lsp/*.nix`): nixd (NixOS/Home Manager option completion), ty + ruff, rust-analyzer, gopls, clangd, lua-language-server, bash-language-server. They live on nvim's own PATH, not in the terminal. Mason is off: add a language there, not in `:LazyExtras`.

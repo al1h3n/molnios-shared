@@ -1,10 +1,11 @@
 # Rust dev shell.
 #
-#   nix-shell ~/.config/shells/rust.nix     # one-off
-#   cp ~/.config/shells/rust.nix shell.nix  # per-project, fish auto-enters it
+#   ns rust     # one-off (nom-shell ~/.config/shells/rust.nix)
+#   nsc rust    # per-project ./shell.nix, fish/zsh auto-enter it
 #
 # cargo, rustc and linker are deliberately NOT in system profile - they
-# have no users outside project checkout.
+# have no users outside project checkout. rust-analyzer: editors (molnixos
+# apps/lsp); it uses cargo/clippy/rustfmt from here.
 { pkgs ? import <nixpkgs> { } }:
 
 pkgs.mkShell {
@@ -15,7 +16,6 @@ pkgs.mkShell {
     rustc
     rustfmt
     clippy
-    rust-analyzer
 
     pkg-config # Almost every crate with a -sys dependency needs it.
   ];

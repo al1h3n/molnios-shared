@@ -1,16 +1,14 @@
 # Go dev shell.
 #
-#   nix-shell ~/.config/shells/go.nix
-#   cp ~/.config/shells/go.nix shell.nix
+#   ns go / nsc go
+#
+# gopls, gofumpt, goimports, golangci-lint: editors (molnixos apps/lsp).
 { pkgs ? import <nixpkgs> { } }:
 
 pkgs.mkShell {
   packages = with pkgs; [
     go
-    gopls
-    gofumpt
-    delve         # Debugger.
-    golangci-lint
+    delve # Debugger.
   ];
 
   # Keep module/build caches inside project instead of ~/go, so deleting

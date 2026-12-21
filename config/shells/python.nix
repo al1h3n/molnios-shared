@@ -1,7 +1,8 @@
 # Python dev shell.
 #
-#   nix-shell ~/.config/shells/python.nix
-#   cp ~/.config/shells/python.nix shell.nix
+#   ns python / nsc python
+#
+# ty (LSP) and ruff: editors (molnixos apps/lsp). CLI: `uvx ruff check`.
 #
 # Replaces old global pipx: uv creates real per-project venv instead of
 # scattering app venvs in ~/.local/share/pipx.
@@ -16,8 +17,6 @@ pkgs.mkShell {
     #   (python3.withPackages (ps: with ps; [ numpy requests ]))
     python3
     uv
-    ruff         # Linter + formatter.
-    basedpyright # LSP.
   ];
 
   # uv downloads manylinux wheels that are not patchelf'd for NixOS. Point them

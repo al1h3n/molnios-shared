@@ -1,7 +1,8 @@
 # C/C++ dev shell.
 #
-#   nix-shell ~/.config/shells/cpp.nix
-#   cp ~/.config/shells/cpp.nix shell.nix
+#   ns cpp / nsc cpp
+#
+# clangd, clang-format, clang-tidy: editors (molnixos apps/lsp).
 #
 # gcc and gnumake used to sit in environment.systemPackages with nothing on
 # machine calling them. stdenv provides both here, scoped to project.
@@ -14,7 +15,6 @@ pkgs.mkShell {
     cmake
     ninja
     pkg-config
-    clang-tools # clangd, clang-format, clang-tidy.
     gdb
   ];
 

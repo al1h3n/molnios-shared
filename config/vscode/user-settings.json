@@ -106,6 +106,30 @@
     </ul>
     */
 
+    // Languages. Extensions + servers: molnixos modules/home/apps/lsp (codium PATH only).
+    // Nix: nixd completes nixpkgs + this host's NixOS / Home Manager options
+    // (~/.config/molnios/nixd.nix, generated per host).
+    "nix.enableLanguageServer": true,
+    "nix.serverPath": "nixd",
+    "nix.serverSettings": {
+        "nixd": {
+            "formatting": { "command": ["nixfmt"] },
+            "nixpkgs": { "expr": "(import ~/.config/molnios/nixd.nix).pkgs" },
+            "options": {
+                "nixos": { "expr": "(import ~/.config/molnios/nixd.nix).os" },
+                "home-manager": { "expr": "(import ~/.config/molnios/nixd.nix).home" }
+            }
+        }
+    },
+    "[nix]": { "editor.defaultFormatter": "jnoortheen.nix-ide" },
+    // Python: ty = types/completion, ruff = lint/format. ms-python's own server off.
+    "python.languageServer": "None",
+    "[python]": { "editor.defaultFormatter": "charliermarsh.ruff" },
+    "rust-analyzer.check.command": "clippy",
+    "clangd.arguments": ["--background-index", "--clang-tidy"],
+    "go.toolsManagement.autoUpdate": false,
+    "go.toolsManagement.checkForUpdates": "off",
+
     // Explorer
     "explorer.compactFolders": false,
     "explorer.openEditors.visible": 0,
@@ -113,6 +137,9 @@
 
     // Extensions.
     "extensions.ignoreRecommendations": true,
+    // Declared ones update with nixpkgs; a Marketplace update would shadow them.
+    "extensions.autoUpdate": false,
+    "extensions.autoCheckUpdates": false,
 
     // Files.
     "files.hotExit": "onExitAndWindowClose", // You might want to remove it.

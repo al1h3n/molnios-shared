@@ -158,9 +158,11 @@ On start a random Pokémon is printed (`pokemon-colorscripts -r`). Typing just a
 ZSH also loads the Oh My Zsh `archlinux` plugin aliases on Arch.
 
 ### nix specific (only when `nix` is installed)
-`ni` — `nix-shell -p`.<br>
-`nic` — `doas nix-collect-garbage -d` (delete old generations).<br>
-`ns` — pick one of the per-language dev shells in `~/.config/shells` (molnixos: `modules/home/apps/shells.nix`) with fzf (preview shows the file), and enter it. With an argument, enters that one directly: `ns rust`. Throwaway: nothing is written to the project, and leaving the shell ends it.<br>
+`ni` — `nom-shell -p` (`nix-shell -p` with [nom](https://github.com/maralorn/nix-output-monitor)'s build tree instead of raw logs).<br>
+`nic` — `nh clean all`: old generations (user + system) and stale gcroots (`result` links, direnv), asks sudo/doas by itself.<br>
+`nq` — fuzzy search nixpkgs packages, NixOS and Home Manager options ([nix-search-tv](https://github.com/3timeslazy/nix-search-tv)) with a preview. `nq firefox` starts with a query.<br>
+More nix tools (nh, nom, nvd, nurl): `documentation/nix.md`.<br>
+`ns` — pick one of the per-language dev shells in `~/.config/shells` (molnixos: `modules/home/apps/shells.nix`) with fzf (preview shows the file), and enter it (via `nom-shell`). Shells hold toolchains only; LSPs/linters live in the editors (molnixos `apps/lsp`). With an argument, enters that one directly: `ns rust`. Throwaway: nothing is written to the project, and leaving the shell ends it.<br>
 `nsc` — copies a template in as `./shell.nix`: `nsc rust`, or `nsc` alone for the fzf picker. Persistent and project-local, so the nix hook (below) auto-enters it on every `cd` into that directory. Refuses to overwrite an existing `shell.nix`.<br>
 Both tab-complete the template names.
 
@@ -194,7 +196,7 @@ Examples: `gpr molnios-install`, `gs ~/repo/molnixos main`, `gcmsg molnios-share
 
 **Hooks on `cd`** (both shells):
 - `.venv/` or `venv/` in the directory — activated; leaving deactivates it.
-- `flake.nix` containing `devShell(s)` — runs `nix develop`. Otherwise `shell.nix` — runs `nix-shell`. Skipped inside a nix shell, or if the directory has a `.no-auto-nix` file.
+- `flake.nix` containing `devShell(s)` — runs `nom develop`. Otherwise `shell.nix` — runs `nom-shell`. Skipped inside a nix shell, or if the directory has a `.no-auto-nix` file.
 - `.nvmrc` — runs `nvm use`.
 
 **File-type aliases** — type just a filename to open it **(ZSH only)**:

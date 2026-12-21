@@ -297,8 +297,14 @@ alias fast="sh $scripts/fetch.sh -m"
 alias nixfetch="sh $scripts/fetch.sh -f -m $MOLNIOS_DIR/images/nixglass.png -w 30 -p left"
 
 if type -q nix
-    alias ni="nix-shell -p"
-    alias nic="doas nix-collect-garbage -d"
+    # nom-shell/nom develop: nix-shell/nix develop with nom's build tree
+    # instead of raw logs (same speed). nh clean: generations + stale gcroots,
+    # user and system, sudo/doas by itself. Cheat sheet: documentation/nix.md.
+    alias ni="nom-shell -p"
+    alias nic="nh clean all"
+    function nq --description "Fuzzy search nixpkgs, NixOS and Home Manager options"
+        nix-search-tv print | fzf --preview 'nix-search-tv preview {}' --scheme history --query "$argv"
+    end
 
     # Per-language dev shells from ~/.config/shells (molnixos: modules/home/apps/shells.nix).
     #   ns        - list templates
@@ -333,7 +339,7 @@ if type -q nix
             echo "No '$t' template in $d." >&2
             return 1
         end
-        nix-shell "$d/$t.nix"
+        nom-shell "$d/$t.nix"
     end
 
     function nsc --description "Copy a ~/.config/shells template in as ./shell.nix"
@@ -576,11 +582,11 @@ function nix_hook --on-variable PWD
         if grep -q "devShells\|devShell" flake.nix 2>/dev/null
             echo " Detected flake.nix - entering nix develop."
             set -gx NIX_DEVELOP 1
-            nix develop
+            nom develop
         end
     else if test -f "shell.nix"
         echo " Detected shell.nix - entering nix-shell."
-        nix-shell
+        nom-shell
     end
 end
 

@@ -129,8 +129,12 @@ rr(){ # rm-improved
 }
 
 if exists nix;then
-  alias ni="nix-shell -p"
-  alias nic="doas nix-collect-garbage -d"
+  # nom-shell/nom develop: nix-shell/nix develop with nom's build tree
+  # instead of raw logs (same speed). nh clean: generations + stale gcroots,
+  # user and system, sudo/doas by itself. Cheat sheet: documentation/nix.md.
+  alias ni="nom-shell -p"
+  alias nic="nh clean all"
+  nq(){ nix-search-tv print | fzf --preview 'nix-search-tv preview {}' --scheme history --query "$*"; }
 
   # Per-language dev shells from ~/.config/shells (molnixos: modules/home/apps/shells.nix).
   #   ns        - list templates
@@ -156,7 +160,7 @@ if exists nix;then
     local d="$HOME/.config/shells" t="$1"
     [[ -n $t ]] || t=$(__ns_pick) || return 1
     [ -f "$d/$t.nix" ] || { echo "No '$t' template in $d." >&2; return 1; }
-    nix-shell "$d/$t.nix"
+    nom-shell "$d/$t.nix"
   }
 
   nsc(){
@@ -468,11 +472,11 @@ nix_hook(){
     if grep -q "devShells\|devShell" flake.nix 2>/dev/null;then
       echo " Detected flake.nix - entering nix develop."
       export NIX_DEVELOP=1
-      nix develop
+      nom develop
     fi
     elif [[ -f "shell.nix" ]];then
       echo " Detected shell.nix - entering nix-shell."
-      nix-shell
+      nom-shell
     fi
 }
 

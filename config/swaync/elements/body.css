@@ -99,6 +99,13 @@
   padding: 0 15px;
 }
 
+/* Same at the top: the first popup sits on the window edge, so 1.06 cut its
+   top border and corners. On the list, not the rows: every row is a first
+   child of its own wrapper, so :first-child would space them all apart. */
+.floating-notifications {
+  padding-top: 6px;
+}
+
 .notification-row .notification-background:hover {
   transform: scale(1.06);
 }

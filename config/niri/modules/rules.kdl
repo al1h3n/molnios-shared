@@ -92,7 +92,8 @@ layer-rule {
     }
 }
 
-// SwayNC has some errors in blur integration currently.
+// Off: swaync's windows cover the whole screen, so this blurs all of it.
+// swaync-style-niri.css paints solid backgrounds instead.
 /-layer-rule {
     match namespace=r#"^(swaync-control-center|swaync-notification-window)$"#
     background-effect {

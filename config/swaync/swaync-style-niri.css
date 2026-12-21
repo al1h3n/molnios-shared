@@ -1,10 +1,13 @@
-/* niri: same style, near-opaque body.
- * swaync gives the compositor no blur shape, so niri can only blur its whole
- * 500px x full-height window (see the disabled layer-rule in niri rules.kdl).
- * Without blur, the 0.6 body is see-through, so niri gets a solid one. */
+/* niri: same style, near-opaque body and control center.
+ * swaync's windows cover the whole screen (layer-shell-cover-screen, needed
+ * for Hyprland's animations) and give the compositor no blur shape, so a niri
+ * blur layer-rule would blur the entire screen (disabled one in rules.kdl).
+ * Without blur, the 0.6 body and 0.3 center are see-through, so niri gets
+ * solid ones. */
 @import "swaync-style.css";
 
 :root {
+  --cc-bg: alpha(@window_bg_color, .95);
   --noti-bg: alpha(@card_bg_color, .95);
   --noti-bg-hover: alpha(@card_bg_color, 1);
   /* Critical gets the same .95 / .85 as the regular body; the shared 70% red

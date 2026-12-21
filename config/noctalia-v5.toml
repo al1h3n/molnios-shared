@@ -341,12 +341,17 @@ wallpaper_scheme = "m3-tonal-spot"
         "pywalfox-beta4",
         "telegram",
         "neovim",
-        "obsidian",
         "vscode",
         "walker",
         "obs",
         "yazi"
     ]
+
+    # Obsidian: "Noctalia" theme in every vault's theme list, Default untouched
+    # (community "obsidian" is a snippet that recolors every theme).
+    [theme.templates.user.obsidian-theme]
+    input_path = "~/.local/share/molnios/config/obsidian/noctalia.css"
+    output_path_dynamic = "sh ~/.local/share/molnios/scripts/colors/obsidian-theme.sh"
 
 [wallpaper]
 directory = "~/.local/share/molnios/molnios-media/wallpapers/static"

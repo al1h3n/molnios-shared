@@ -525,7 +525,14 @@ _niri_select_output(){
 _niri_set_output_val(){
     local output="$1" key="$2" value="$3"
     local cfg tmp
-    cfg=$(_niri_output_file "$output") || return 1
+    # Output without a block (laptop eDP-1, new screen): niri auto-configures
+    # it, so a reset is a no-op and anything else starts a block in monitors.kdl.
+    if ! cfg=$(_niri_output_file "$output"); then
+        [[ -n "$value" ]] || return 0
+        printf '\noutput "%s" {\n    %s %s\n}\n' "$output" "$key" "$value" \
+            >> "$(dirname "$(_niri_config_path)")/modules/monitors.kdl"
+        return
+    fi
     tmp="${cfg}.tmp"
     awk -v OUT="$output" -v KEY="$key" -v VAL="$value" '
     BEGIN { in_out=0; depth=0; done=0 }

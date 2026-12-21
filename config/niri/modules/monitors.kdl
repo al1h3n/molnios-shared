@@ -1,3 +1,6 @@
+// One block per output; unlisted ones (laptop eDP-1, new screens) get niri's
+// automatic mode, scale and position. Menu -> Scale/Resolution edits or adds
+// the block of whichever output is picked. Names: `niri msg outputs`.
 output "DP-1" {
     // mode "2560x1440@160"
     scale 1.25

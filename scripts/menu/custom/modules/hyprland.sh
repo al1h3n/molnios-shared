@@ -159,6 +159,12 @@ hypr_get_monitor_scale(){
     fi
 }
 
+# Current "XxY": a new mode/scale must not move the monitor onto another one.
+hypr_get_monitor_position(){
+    hyprctl monitors -j 2>/dev/null \
+        | jq -r --arg m "$1" '.[] | select(.name==$m) | "\(.x)x\(.y)"'
+}
+
 hypr_get_monitor_resolution(){
     local monitor=$1
     if exists jq;then
@@ -223,7 +229,7 @@ Best available refresh rate will be used automatically."
             notify "Monitor config restored from config file"
             ;;
         "-1")
-            hypr_set_setting "hl.monitor({ output = '$monitor', mode = 'highres@highrr', position = '0x0', scale = $current_scale })"
+            hypr_set_setting "hl.monitor({ output = '$monitor', mode = 'highres@highrr', position = '$(hypr_get_monitor_position "$monitor")', scale = $current_scale })"
             notify "$monitor → highres@highrr, scale=$current_scale"
             ;;
         *)
@@ -243,7 +249,7 @@ Best available refresh rate will be used automatically."
                 mode_str="$new_res"
             fi
 
-            if hypr_set_setting "hl.monitor({ output = '$monitor', mode = '${mode_str}', position = '0x0', scale = $current_scale })" 2>/dev/null; then
+            if hypr_set_setting "hl.monitor({ output = '$monitor', mode = '${mode_str}', position = '$(hypr_get_monitor_position "$monitor")', scale = $current_scale })" 2>/dev/null; then
                 notify "$monitor → ${mode_str}, scale=$current_scale"
             else
                 notify_error "Could not set resolution: ${new_res} on $monitor"
@@ -281,7 +287,7 @@ hypr_test_resolution(){
 
     notify "Testing $mode_str — keep it or wait 10s to restore"
 
-    hypr_set_setting "hl.monitor({ output = '$monitor', mode = '${mode_str}', position = '0x0', scale = $current_scale })"
+    hypr_set_setting "hl.monitor({ output = '$monitor', mode = '${mode_str}', position = '$(hypr_get_monitor_position "$monitor")', scale = $current_scale })"
 
     # A blind `sleep 10` restored a mode that may well have been fine. gum's
     # timeout keeps same 10s safety net but lets working mode be kept.
@@ -323,7 +329,7 @@ Examples: 1, 1.6, 2, 3.5
                 notify_error "Invalid scale. Use a decimal number (e.g. 1.25)"
                 return
             fi
-            hypr_set_setting "hl.monitor({ output = '$monitor', mode = 'preferred@highrr', position = '0x0', scale = $new_scale })"
+            hypr_set_setting "hl.monitor({ output = '$monitor', mode = 'preferred@highrr', position = '$(hypr_get_monitor_position "$monitor")', scale = $new_scale })"
             notify "$monitor → preferred@highrr, scale=$new_scale"
             ;;
     esac

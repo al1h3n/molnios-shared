@@ -187,11 +187,14 @@ if hl.plugin.hyprglass then
         "noctalia-panel",
         "noctalia-notification",
         "molni-waybar",
-        -- swaync too: its windows are full height and mostly empty, so the
-        -- plate must follow the notification pixels, not the window rectangle.
-        "swaync-control-center",
-        "swaync-notification-window",
     }) do
         hg.layer(ns, { mask_threshold = 0.5, mask_mode = "alpha" })
+    end
+    -- swaync too: its windows are full height and mostly empty, so the plate
+    -- must follow the notification pixels, not the window rectangle. Lower
+    -- threshold: control center is 0.3 alpha and hovered popups 0.5, both
+    -- fell under 0.5 and got no glass at all.
+    for _, ns in ipairs({ "swaync-control-center", "swaync-notification-window" }) do
+        hg.layer(ns, { mask_threshold = 0.2, mask_mode = "alpha" })
     end
 end

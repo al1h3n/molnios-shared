@@ -27,7 +27,8 @@
      for hyprglass to show through on Hyprland. */
   --noti-bg: alpha(@card_bg_color, 0.6);
   --noti-bg-darker: alpha(@window_bg_color, 0.8);
-  --noti-bg-hover: alpha(@card_bg_color, 0.5);
+  /* Hover: more opaque, glass still shows (hyprglass threshold 0.2). */
+  --noti-bg-hover: alpha(@card_bg_color, 0.8);
   --noti-bg-focus: alpha(@accent_bg_color, 0.4);
 
   --noti-bg-alpha: .33;

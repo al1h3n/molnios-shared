@@ -1,10 +1,10 @@
 /* Custom variables used throughout configuration. */
 :root {
   --rounding-notification: 12px;
-  /* 70% / 60%: translucent for hyprglass on Hyprland, same steps as
-     --noti-bg / --noti-bg-hover. niri overrides both (swaync-style-niri.css). */
+  /* 70% / 80%: translucent for hyprglass on Hyprland, more opaque on hover
+     like --noti-bg / --noti-bg-hover. niri overrides both (swaync-style-niri.css). */
   --notification-color-critical: #9d0006B3;
-  --notification-color-critical-hover: #9d000699;
+  --notification-color-critical-hover: #9d0006CC;
   --reply-color: #24A1DE;
   --accent-color: #34C759;
   --accent-color-transparent: #34C759;

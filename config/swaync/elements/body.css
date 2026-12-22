@@ -92,18 +92,18 @@
   transition: var(--hover-tranistion);
 }
 
-/* Room to grow: the popup window clips anything past its edges, and 1.06 of
+/* Room to grow: each popup clips anything past its own edges, and 1.06 of
    500px is 30px. 15px each side covers it; notification-window-width in
    swaync.json is 30px wider to keep the body the same size. */
 .floating-notifications .notification-row .notification-background {
-  padding: 0 15px;
+  padding: 4px 15px;
 }
 
-/* Same at the top: the first popup sits on the window edge, so 1.06 cut its
-   top border and corners. On the list, not the rows: every row is a first
-   child of its own wrapper, so :first-child would space them all apart. */
-.floating-notifications {
-  padding-top: 6px;
+/* Every popup sits in its own animatedlistitem, which clips (overflow
+   hidden): 4px above and below is room for 1.06 on a ~140px body. Vertical margin
+   goes, so the gap between popups stays 8px instead of 10px. */
+.floating-notifications .notification {
+  margin: 0 4px;
 }
 
 .notification-row .notification-background:hover {

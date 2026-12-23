@@ -109,7 +109,8 @@ main_axis_padding = 10
 reserve_space = false
 
 [hooks]
-colors_changed = "sh ~/.local/share/molnios/scripts/colors/borderline.sh"
+# The delay lets the gtk3 template finish before swaync re-reads it.
+colors_changed = [ "sh ~/.local/share/molnios/scripts/colors/borderline.sh", "sleep 1; swaync-client --reload-css --skip-wait" ]
 wallpaper_changed = "sh ~/.local/share/molnios/scripts/colors/borderline.sh"
 
 [idle]

@@ -10,8 +10,8 @@
   --cc-bg: alpha(@window_bg_color, .95);
   --noti-bg: alpha(@card_bg_color, .95);
   --noti-bg-hover: alpha(@card_bg_color, 1);
-  /* Critical gets the same .95 / .85 as the regular body; the shared 70% red
+  /* Critical gets the same .95 / 1 as the regular body; a more translucent one
      looked washed out next to it with nothing blurred behind. */
-  --notification-color-critical: alpha(#9d0006, .95);
-  --notification-color-critical-hover: alpha(#9d0006, 1);
+  --notification-color-critical: alpha(mix(@window_bg_color, @error_bg_color, 0.35), .95);
+  --notification-color-critical-hover: mix(@window_bg_color, @error_bg_color, 0.35);
 }

@@ -12,7 +12,11 @@
 }
 
 .widget-dnd switch slider {
-  background-color: rgba(255, 255, 255, .8);
+  background-color: var(--text-color);
+}
+
+.widget-dnd switch:checked slider {
+  background-color: var(--accent-text-color);
 }
 
 .widget-dnd switch slider:hover {

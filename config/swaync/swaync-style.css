@@ -1,11 +1,10 @@
 /* Original config - https://github.com/ErikReider/SwayNotificationCenter/blob/main/data/style/style.scss */
 
+@import "variables/variables.css";
 @import "colors/noctalia.css";
 /* @import "colors/dark.css"; */
 /* @import "colors/light.css"; */
 
-@import "variables/variables.css";
-@import "colors/gruvbox.css";
 
 @import "elements/backlight.css";
 @import "elements/body.css";
